@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배관 일위대가</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1d2330;--sub:#5d6677;--line:#dfe3ea;--acc:#1f5fbf;--acc2:#e8f0fc;--ok:#1a7f45;--warn:#b26b00;--bad:#c0392b;--est:#7a4fbf}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:14px/1.5 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#18212f;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0}
+header .meta{font-size:12px;color:#aab4c5}
+nav{display:flex;gap:4px;padding:0 20px;background:#18212f;flex-wrap:wrap}
+nav button{background:none;border:0;color:#c5cfdf;padding:10px 14px;cursor:pointer;font:inherit;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-color:#5b9cff}
+main{padding:16px 20px;max-width:1600px;margin:0 auto}
+section{display:none}section.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+.hint{color:var(--sub);font-size:12.5px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+label.f{display:flex;flex-direction:column;font-size:12px;color:var(--sub);gap:2px}
+input,select,textarea{font:inherit;padding:5px 7px;border:1px solid #c9cfda;border-radius:5px;background:#fff;color:var(--ink)}
+input[type=number]{width:80px}
+button.b{font:inherit;padding:6px 12px;border-radius:5px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.b2{font:inherit;padding:5px 10px;border-radius:5px;border:1px solid #c9cfda;background:#fff;color:var(--ink);cursor:pointer}
+button.x{border:0;background:none;color:var(--bad);cursor:pointer;font-size:15px}
+.tblwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:4px 7px;text-align:left;white-space:nowrap}
+th{background:#eef1f6;position:sticky;top:0;z-index:1;font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:hover td{background:#f8fafd}
+.badge{display:inline-block;padding:0 6px;border-radius:9px;font-size:11.5px;font-weight:600}
+.s-ok{background:#e3f4ea;color:var(--ok)}.s-old{background:#fff1dc;color:var(--warn)}.s-bad{background:#fde6e3;color:var(--bad)}.s-ed{background:var(--acc2);color:var(--acc)}.s-est{background:#efe7fb;color:var(--est)}
+.drop{border:2px dashed #9fb3d4;border-radius:8px;padding:22px;text-align:center;color:var(--sub);background:#fafcff}
+.drop.over{background:var(--acc2);border-color:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:6px;max-height:300px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:5px}
+.sizes .sz{display:flex;flex-direction:column;gap:3px;min-width:0;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;font-size:12.5px}
+.sizes .sz:has(input[data-sz]:checked){border-color:#9fb8e0;background:#f4f8ff}
+.sizes .sz>label{display:flex;align-items:center;gap:4px;flex-wrap:wrap;white-space:nowrap;cursor:pointer}
+.sizes .sz .in{display:flex;align-items:center;gap:4px}
+.sizes .sz .in span.u{font-size:10.5px;color:var(--sub);white-space:nowrap}
+.sizes .sz input[type=text]{width:56px;min-width:0;padding:1px 4px;font-size:12px}
+.sizes .sz .tw{font-size:11px;color:var(--sub);white-space:nowrap}
+.log{font-family:Consolas,monospace;font-size:12px;background:#f3f5f8;border-radius:5px;padding:8px;max-height:220px;overflow:auto;white-space:pre-wrap}
+td input{width:70px;padding:2px 4px}
+td input.w{width:330px}
+.detail td{background:#fbfcfe}
+.up{color:var(--bad)}.down{color:var(--ok)}
+dialog{border:1px solid var(--line);border-radius:8px;max-width:95vw;max-height:90vh;padding:0}
+dialog .hd{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:20px}
+dialog .bd{padding:12px 14px;overflow:auto;max-height:75vh}
+@media (max-width:700px){main{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>배관 일위대가 · 예산단가 상세화</h1>
+  <span class="meta" id="hdrMeta">불러오는 중…</span>
+  <span class="meta">v/*@VERSION@*/</span>
+  <span class="meta" style="margin-left:auto">⚠ 모든 자료는 이 PC 브라우저에만 저장됩니다 (외부 전송 없음)</span>
+</header>
+<nav id="nav">
+  <button data-t="src" class="on">① 자료 관리</button>
+  <button data-t="gong">② 공량 DB</button>
+  <button data-t="price">③ 단가</button>
+  <button data-t="gen">④ 일위대가 생성</button>
+  <button data-t="fac">할증 코드</button>
+  <button data-t="help">도움말</button>
+</nav>
+<main>
+<div id="refWarn" hidden style="background:#fff1dc;color:#7a4a00;border:1px solid #f0c98a;border-radius:8px;padding:10px 14px;margin-bottom:14px">
+  📦 <b>자료 팩을 불러오세요.</b> 이 웹 버전에는 일위대가·할증표·단중표가 들어 있지 않습니다(보안).
+  ① 자료 관리 → <b>'자료 팩·백업 불러오기'</b>로 받은 <code>배관일위대가_자료팩.json</code>을 한 번 불러오면 이 브라우저에 저장됩니다.</div>
+<div id="jsWarn" style="background:#fde6e3;color:#8a1f12;border:1px solid #f2b8ae;border-radius:8px;padding:12px 16px;margin-bottom:14px;font-weight:600">
+  ⚠ 프로그램이 실행되지 않았습니다. 미리보기 화면(메신저·앱 안의 파일 보기)에서는 동작하지 않아요.<br>
+  파일을 PC에 <u>다운로드</u>한 뒤, 파일을 마우스 오른쪽 버튼 → 연결 프로그램 → <u>Chrome 또는 Edge</u>로 여세요.</div>
+
+<!-- ① 자료 관리 -->
+<section id="t-src" class="on">
+  <div class="card">
+    <h2>파일 넣기</h2>
+    <div class="drop" id="drop">설계명세서(.xls/.xlsx) 또는 구 일위대가표(2015 형식)를 여기에 끌어다 놓거나
+      <label style="color:var(--acc);cursor:pointer;text-decoration:underline">파일 선택<input type="file" id="fileIn" multiple accept=".xls,.xlsx" hidden></label>
+    </div>
+    <p class="hint">· 설계명세서: '일위대가표' 시트를 읽어 소요량 ÷ 할증배수로 <b>공량을 역산</b>하고, 노임·자재 <b>단가</b>를 가져옵니다.<br>
+      · 구 일위대가표: 시트마다 '공량' 블록을 읽습니다. · 같은 파일명을 다시 넣으면 덮어씁니다. · 날짜가 최신인 자료가 우선 적용됩니다.</p>
+    <div class="log" id="log" hidden></div>
+  </div>
+  <div class="card">
+    <h2>들어간 자료</h2>
+    <div class="tblwrap"><table id="srcTbl"></table></div>
+    <div class="row" style="margin-top:10px">
+      <button class="b2" id="btnVerify">계산 검증 (명세서 재현)</button>
+      <button class="b2" id="btnBackup">백업 저장 (.json)</button>
+      <label class="b2" style="cursor:pointer">자료 팩·백업 불러오기<input type="file" id="restoreIn" accept=".json" hidden></label>
+      <button class="b2" id="btnReset" style="color:var(--bad)">전체 초기화</button>
+    </div>
+    <div class="log" id="verifyLog" hidden></div>
+  </div>
+</section>
+
+<!-- ② 공량 DB -->
+<section id="t-gong">
+  <div class="card">
+    <div class="row">
+      <label class="f">코드 시작<input id="gPrefix" value="W63" style="width:90px"></label>
+      <label class="f">검색 (명칭·직종·코드)<input id="gSearch" style="width:240px" placeholder="예: 옥내 40MM 용접공"></label>
+      <label class="f">상태<select id="gStatus"><option value="">전체</option><option value="ok">✅ 최신</option><option value="old">⚠ 2015만</option><option value="ed">✏ 수정</option><option value="bad">❗ 불일치</option></select></label>
+      <button class="b2" id="gExport">엑셀로 내보내기</button>
+      <span class="hint" id="gCount"></span>
+    </div>
+    <p class="hint">공량 = 품셈 기본량(할증 전). '수정' 칸에 값을 넣으면 그 값이 최우선입니다(비우면 해제). 추정 = 같은 그룹·직종의 (최신÷2015) 변화율 중앙값 × 2015 공량.</p>
+    <div class="tblwrap"><table id="gTbl"></table></div>
+  </div>
+</section>
+
+<!-- ③ 단가 -->
+<section id="t-price">
+  <div class="card">
+    <div class="row">
+      <label class="f">검색<input id="pSearch" style="width:240px"></label>
+      <label class="f">지급임차료율<input type="number" step="0.001" id="rentRate" style="width:90px"></label>
+      <span class="hint">노임·자재 단가는 날짜가 최신인 명세서 값을 씁니다. '수정' 칸으로 덮어쓸 수 있습니다.</span>
+    </div>
+    <div class="tblwrap"><table id="pTbl"></table></div>
+  </div>
+</section>
+
+<!-- ④ 일위대가 생성 -->
+<section id="t-gen">
+  <div class="grid2">
+    <div class="card">
+      <h2>일괄 추가 (SIZE별)</h2>
+      <div class="row">
+        <label class="f">품셈 그룹<select id="bGroup" style="min-width:300px"></select></label>
+      </div>
+      <div class="hint" id="famNote" style="margin:2px 0 6px"></div>
+
+      <!-- 플랜트배관 설치(W6311·W6312) / 철거(W6351·W6352) -->
+      <div id="fsPipe">
+        <div class="row">
+          <label class="f">설치장소<select id="bPlace">
+            <option value="">일반 (그룹의 옥내/옥외)</option>
+            <option value="기계실">기계실 — 유압·GREASE (A02 +50%, 옥내 그룹)</option>
+            <option value="매설">옥외 매설 (A03 −30%, A01 미적용, 옥외 그룹)</option></select></label>
+          <label class="f" id="bWorkWrap">공사구분 (B, 곱하기)<select id="bWork">
+            <option value="">신설</option>
+            <option value="B01">철거 · 재사용 안 함 (B01, 설치의 20%)</option>
+            <option value="B02">철거 · 재사용 고려 (B02, 설치의 30%)</option>
+            <option value="B03">동일구내 이전 (B03, 설치의 120%)</option></select></label>
+          <label class="f" id="bRemWrap" hidden>철거 방식 (A01)<select id="bRemMode">
+            <option value="0">분할 철거 (A01 0)</option>
+            <option value="-0.3">일괄 철거 — FITTING 분할 불필요 (A01 −0.3)</option></select></label>
+        </div>
+        <div class="row" id="bMatRow">
+          <label class="f">재질 (용접식 F01→용접공 / 나사식 F02→배관공)<select id="bMat"></select></label>
+        </div>
+        <div class="row">
+          <label class="f">두께 (A05)<select id="bA05Mode">
+            <option value="none">품셈 기준 두께 (A05 0)</option>
+            <option value="spec">규격·SCH 선택 → 두께·단중 자동 (단중표)</option>
+            <option value="w">실제 단중 직접 입력 (kg/m)</option></select></label>
+          <label class="f" id="bSpecWrap" hidden>규격<select id="bSpec"></select></label>
+          <label class="f" id="bSchWrap" hidden>SCH<select id="bSch"></select></label>
+          <label class="f" id="bWWrap" hidden>기본 단중 kg/m<input type="number" step="any" id="bW" style="width:80px"></label>
+        </div>
+        <div class="row" id="bA01Row">
+          <label class="f">A01 입력 방식<select id="bA01Mode">
+            <option value="fit">FITTING·VALVE 중량비율(%)로 입력</option>
+            <option value="a01">A01 값 직접 입력</option></select></label>
+          <label class="f"><span>기본값 (빈 SIZE에 적용)</span><input type="number" step="any" id="bFit" value="30" style="width:80px"></label>
+          <span class="hint" id="bA01Hint" style="max-width:300px">A01 = 비율 − 30%. 30% = 품셈 표준(A01 0). FITTING 없으면 0% → −0.3. 공장제작 최대 −30%.</span>
+        </div>
+        <div class="row">
+          <label class="f" style="flex:1">품명 양식 ({품셈} {재질} {SCH} {위치} {접합} {SIZE} {조건})<input id="bName" style="width:100%" value="PLANT배관 {품셈}{재질} {SCH} {위치}{접합} {SIZE}MM {조건}"></label>
+        </div>
+        <label class="hint" id="bSubstWrap" hidden><input type="checkbox" id="bSubst"> 이 표에 없는 SIZE는 <b>W6311(탄소강관) 같은 SIZE</b>로 대체해서 보여주기 (실제 단중 입력 필요)</label>
+      </div>
+
+      <!-- PP·FRP 배관 -->
+      <div id="fsPlastic" hidden>
+        <div class="row">
+          <label class="f">FITTING 수량 기본값 (EA/m)<input type="number" step="any" id="bEa" style="width:80px"></label>
+          <label class="f">설치높이 (m, A02)<input type="number" step="any" id="bHt" value="0" style="width:80px"></label>
+          <label style="align-self:flex-end"><input type="checkbox" id="bPlMech"> 기계실 배관 (A03 +50%)</label>
+        </div>
+        <p class="hint" id="bPlHint" style="margin:2px 0"></p>
+      </div>
+
+      <!-- OIL FLUSHING -->
+      <div id="fsFlush" hidden>
+        <div class="row">
+          <label class="f">Scale 조도 (A01)<select id="bRough"><option value="0">200# (기준, A01 0)</option><option value="-0.1">100# (A01 −0.1)</option><option value="-0.2">50# (A01 −0.2)</option></select></label>
+        </div>
+      </div>
+
+      <div class="row"><span class="hint" id="bSzHelp">SIZE 선택</span><button class="b2" id="bAll">전체</button><button class="b2" id="bNone">해제</button>
+        <button class="b2" id="bPasteBtn">엑셀에서 붙여넣기</button><button class="b2" id="bClearVals">값 지우기</button></div>
+      <div id="bPasteBox" hidden style="margin:4px 0">
+        <textarea id="bPaste" rows="4" style="width:100%;font-family:Consolas,monospace;font-size:12px" placeholder="엑셀에서 SIZE, 값[, 단중] 열을 복사해 붙여넣으세요. 예)&#10;15	45&#10;40A	20	3.19"></textarea>
+        <div class="row"><button class="b2" id="bPasteApply">SIZE에 맞춰 채우기</button><span class="hint">2열: SIZE·값 / 3열: SIZE·값·단중(kg/m). 붙여넣은 SIZE는 자동 체크.</span></div>
+      </div>
+      <div class="sizes" id="bSizes"></div>
+      <div class="hint" id="bPreview" style="margin-top:8px;padding:6px 8px;background:#f3f6fb;border-radius:5px"></div>
+      <div class="row" style="margin-top:8px"><button class="b" id="bAdd">목록에 추가</button>
+        <button class="b2" id="bApply" title="생성 목록에서 체크한 행의 할증을 위 조건으로 다시 계산">체크한 행에 이 조건 적용</button>
+        <span class="hint" id="bMsg"></span></div>
+      <p class="hint" style="margin:4px 0 0">※ 위 선택은 <b>추가하는 순간</b> 각 행에 들어갑니다. 이미 추가한 행은 체크 후 '체크한 행에 이 조건 적용' 또는 표에서 직접 수정. C01·C02 등 공사 조건은 모든 행에 즉시 반영됩니다.</p>
+    </div>
+    <div class="card">
+      <h2>공사 조건 (모든 행에 적용)</h2>
+      <div class="row">
+        <label class="f">C01 지세·지형<select id="c01"></select></label>
+        <label class="f">C02 위험·고소<select id="c02"></select></label>
+        <label class="f" id="cHeightWrap" hidden>작업높이(m)<input type="number" id="cHeight" style="width:80px"></label>
+      </div>
+      <label class="f">그 밖의 C할증 (C03~C08 공통, C09~ 품셈 제할증) — 예: C04=0.2, C07=0.291
+        <input id="cFactors" style="width:100%"></label>
+      <div class="hint" id="cSum" style="margin:4px 0"></div>
+      <label class="f" style="margin-top:6px">기타 공통 변수 (예: A04 비파괴 KS1급 최대 1.0, D01 단일직종 추가 등)
+        <input id="commonFactors" style="width:100%" placeholder="예: A04=0.5"></label>
+      <div class="row">
+        <label><input type="checkbox" id="useEst"> 2015 공량만 있는 항목은 <b>추정 공량</b> 사용</label>
+      </div>
+      <p class="hint">소요량 = 공량 × (1+ΣA [+F01 용접공 / +F02 배관공(나사식)]) × (1+ΣB) × (1+ΣC) — 같은 군은 더하고 다른 군은 곱함(공통적용기준 1.40)<br>
+      금액 = 행별 소수2자리 반올림 후 1자리 절사 → 비목계 원미만 절사 → 지급임차료 = C할증 제외 노무비 × 요율(절사)</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <h2 style="margin:0">생성 목록</h2>
+      <button class="b" id="genExport">엑셀 내보내기 (총괄표+일위대가표)</button>
+      <button class="b2" id="genClear" style="color:var(--bad)">목록 비우기</button>
+      <span style="margin-left:12px">체크한 행의 <select id="setKey"><option>A01</option><option>A02</option><option>A03</option><option>A04</option><option>A05</option><option>F01</option><option>F02</option></select>
+        = <input id="setVal" style="width:70px" placeholder="0.15"> <button class="b2" id="setBtn">일괄 입력</button></span>
+      <span class="hint" id="genMsg"></span>
+    </div>
+    <div class="tblwrap" style="margin-top:8px"><table id="genTbl"></table></div>
+  </div>
+</section>
+
+<section id="t-fac">
+  <div class="card" id="facBody"><p class="hint">할증 코드 설명은 자료 팩을 불러오면 표시됩니다.</p></div>
+</section>
+
+<section id="t-help">
+  <div class="card">
+    <h2>사용 순서</h2>
+    <ol>
+      <li><b>자료 관리</b>: 구 일위대가표(2015)와 가지고 있는 설계명세서를 모두 넣습니다. 명세서 날짜(파일명의 26.10.22 등)를 확인·수정하세요.</li>
+      <li><b>계산 검증</b>: 명세서의 일위대가를 프로그램이 똑같이 재현하는지 확인합니다(불일치 항목은 규칙 확인 필요).</li>
+      <li><b>공량 DB</b>: 항목·직종별 2015 공량과 최신 공량(역산)을 비교합니다. ⚠ 표시는 아직 최신 근거가 없는 항목입니다.</li>
+      <li><b>단가</b>: 최신 노임단가를 확인합니다.</li>
+      <li><b>일위대가 생성</b>: 그룹·재질·SCH·SIZE를 골라 일괄 추가 → 행별 할증 수정 → 엑셀로 내보내기.</li>
+      <li>작업이 끝나면 <b>백업 저장</b>을 해두세요(브라우저 데이터 삭제 시 사라집니다).</li>
+    </ol>
+    <h2>코드 체계 (W631xyzz)</h2>
+    <p class="hint">W6311 = 배관용 탄소강관 SPP(KS D 3507), W6312 = 압력배관용 탄소강관 SPPS SCH40(KS D 3562) — STS·TITANIUM 등은 W6312 + 재질 F01 + 두께 A05로 산정, W6351·W6352 = 각 철거 / 6번째 자리 CODE(Ⅰ): 1 옥내 용접식, 2 옥내 나사식, 3 옥외 용접식, 4 옥외 나사식 / 끝 2자리 CODE(Ⅱ) = SIZE. 5K 이상·미만은 직종이 다릅니다.</p>
+    <h2>자료 종류</h2>
+    <p class="hint">· 표준품셈(품셈공량 엑셀): 할증 전 공량의 기준 · 설계명세서: 실제 적용 공량(역산)과 최신 단가 · 구 일위대가(2015): 비교용. 같은 항목은 날짜가 최신인 자료가 우선입니다.</p>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><div class="hd"><b id="dlgT"></b><button class="b2" onclick="dlg.close()">닫기</button></div><div class="bd" id="dlgB"></div></dialog>
+
+<script>/*@SHEETJS@*/</script>
+<script>/*@TABLES@*/</script>
+<script>/*@PIPEW@*/</script>
+<script>/*@SEED@*/</script>
+<script>
+"use strict";
+// ───────────── 저장소 (IndexedDB) ─────────────
+const IDB = {
+  db: null,
+  open() { return new Promise((res, rej) => { const r = indexedDB.open("posco-ilwi", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => { this.db = r.result; res(); }; r.onerror = () => rej(r.error); }); },
+  get(k) { return new Promise((res, rej) => { const t = this.db.transaction("kv").objectStore("kv").get(k);
+    t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error); }); },
+  set(k, v) { return new Promise((res, rej) => { const t = this.db.transaction("kv", "readwrite").objectStore("kv").put(v, k);
+    t.onsuccess = () => res(); t.onerror = () => rej(t.error); }); },
+};
+// 빌드 시 기본 자료(SEED)·참조표가 들어갈 수 있음 (로컬용 파일). 웹(GitHub Pages)용은 둘 다 없고 '자료 팩'으로 불러옴.
+const SEED_DATA = typeof SEED !== "undefined" ? SEED : null;
+const BUILTIN_REF = typeof F01_TABLE !== "undefined" ? {
+  F01_COLS, F01_TABLE, A05_SIZES, A05_TABLE,
+  ...(typeof PIPE_W !== "undefined" ? { PIPE_SIZES, PIPE_OD, PIPE_W, PIPE_T_REF } : {}) } : null;
+let REF = {};   // 할증표·단중표·할증 선택지 (기밀: 매뉴얼·공통적용기준 발췌)
+function loadRef() {
+  const builtin = BUILTIN_REF ? { ...BUILTIN_REF, ...(typeof UI_REF !== "undefined" ? UI_REF : {}) } : null;
+  if (!DB.refTables && builtin) DB.refTables = builtin;
+  else if (DB.refTables && builtin && !DB.refTables.FAC_HTML) DB.refTables = { ...DB.refTables, ...builtin };
+  REF = DB.refTables || {};
+}
+const EMPTY = () => ({ version: 1, sources: [], items: [], overrides: {}, priceOverrides: {}, jobs: [],
+  settings: { rentRate: 0.03, cFactors: "", commonFactors: "", useEst: false } });
+let DB = EMPTY();
+let saveTimer = null;
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => IDB.set("db", DB).catch(e => alert("저장 실패: " + e)), 300); }
+
+// ───────────── 공통 유틸 ─────────────
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = x => { if (x == null || x === "") return null; if (typeof x === "number") return x;
+  const v = parseFloat(String(x).replace(/,/g, "").trim()); return isNaN(v) ? null : v; };
+const fmt = (x, d = 0) => x == null || isNaN(x) ? "" : Number(x).toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtq = x => x == null ? "" : (+x.toFixed(5)).toString();
+// 명세서 금액 규칙: 소수2자리 반올림 후 1자리 절사
+const amtOf = x => Math.floor(Math.round(x * 100) / 10 + 1e-6) / 10;
+const noC = f => Object.fromEntries(Object.entries(f).filter(([k]) => k[0] !== "C"));
+const floor = x => Math.floor(x + 1e-7);
+function parseFactors(s) { const o = {}; String(s || "").replace(/([A-Z]\d{2})\s*=\s*(-?[\d.]+)/g, (_, k, v) => { o[k] = parseFloat(v); }); return o; }
+const factorText = f => Object.entries(f).filter(([, v]) => v != null && v !== 0).map(([k, v]) => `${k}=${v}`).join(", ");
+// 할증 배수 (공통적용기준 1.40): A 군 합 × B 군 합 × C 군 합
+// F: 플랜트배관(W6311·W6312·W6351·W6352)은 F01 → 용접공(용접식), F02 → 배관공(나사식). 그 외 코드는 F → 용접공.
+function multiplier(f, rname, code) {
+  const w = /용접/.test(rname || ""), pp = /배관공/.test(rname || ""), pipe = /^W63(1[12]|5[12])/.test(code || "");
+  let a = 1, b = 1, c = 1;
+  for (const [k, v] of Object.entries(f)) { if (v == null) continue;
+    if (k[0] === "A") a += v;
+    else if (k[0] === "F") { if (pipe ? (k === "F02" ? pp : w) : w) a += v; }
+    else if (k[0] === "B") b += v; else if (k[0] === "C") c += v; }
+  return a * b * c;
+}
+const unknownFactors = f => Object.keys(f).filter(k => !"ABCF".includes(k[0]) && f[k]);
+// 품셈 원문 명칭 기준 (W6311 KS D 3507 배관용 탄소강관 / W6312 KS D 3562 압력배관용 탄소강관 SCH40)
+const pipeTitle = code => ({ W6311: "배관용 탄소강관 SPP (W6311)", W6312: "압력배관용 탄소강관 SPPS·SCH40 (W6312) — STS·합금강 산정 기준",
+  W6351: "철거 · 배관용 탄소강관 SPP (W6351)", W6352: "철거 · 압력배관용 탄소강관 SPPS·SCH40 (W6352)" })[code.slice(0, 5)];
+const CODE1 = { "1": ["옥내", "용접식"], "2": ["옥내", "나사식"], "3": ["옥외", "용접식"], "4": ["옥외", "나사식"] };
+function sizeOf(name) { const m = String(name).match(/(\d+(?:\.\d+)?)\s*(MM|A)(?![A-Z])/i); return m ? parseFloat(m[1]) : null; }
+function condOf(name) { const m = String(name).match(/5K\s*(이상|미만)/); return m ? "5K" + m[1] : ""; }
+const clsOfCode = c => { c = String(c || ""); if (c.startsWith("L")) return "직접노무비"; if (c.startsWith("*")) return "지급임차료";
+  if (c.startsWith("Z") || c.startsWith("M")) return "간접재료비"; return "기계경비"; };
+const CLS2015 = { "간재": "간접재료비", "직재": "직접재료비", "직노": "직접노무비", "기계경비": "기계경비" };
+function log(msg) { const el = $("#log"); el.hidden = false; el.textContent += msg + "\n"; el.scrollTop = 1e9; }
+
+// 엑셀 시트 → 2차원 배열 (A1 기준)
+function grid(ws) {
+  if (!ws || !ws["!ref"]) return [];
+  const r = XLSX.utils.decode_range(ws["!ref"]); const out = [];
+  for (let R = 0; R <= r.e.r; R++) { const row = [];
+    for (let C = 0; C <= Math.max(r.e.c, 19); C++) { const c = ws[XLSX.utils.encode_cell({ r: R, c: C })]; row.push(c ? c.v : null); }
+    out.push(row); }
+  return out;
+}
+const cellStr = v => v == null ? null : (typeof v === "string" ? (v.trim() || null) : v);
+
+// ───────────── 파서: 설계명세서 '일위대가표' ─────────────
+function parseSpec(wb, srcId) {
+  const sname = wb.SheetNames.find(n => n.trim() === "일위대가표");
+  const g = grid(wb.Sheets[sname]); const items = []; let cur = null, cls = "";
+  for (let r = 6; r < g.length; r++) {
+    const row = g[r].map(cellStr);
+    if (row[1] && /^\[/.test(String(row[1]))) {
+      cur = { src: srcId, no: row[1], code: String(row[4] || "").replace(/-/g, ""), name: String(row[6] || ""), unit: row[7],
+        total: num(row[11]), factors: {}, lines: [], flags: [] };
+      cur.cond = condOf(cur.name); cur.size = sizeOf(cur.name); items.push(cur); cls = ""; continue;
+    }
+    if (!cur) continue;
+    if (row[2]) cls = String(row[2]);
+    if (cls === "적용변수") { Object.assign(cur.factors, parseFactors(row[6])); continue; }
+    if (cls === "C할증분" || !row[4]) continue;
+    cur.lines.push({ cls, rcode: String(row[4]), rname: row[6], unit: row[7], qty: num(row[8]), price: num(row[9]) });
+  }
+  for (const it of items) {   // 공량 역산
+    const unk = unknownFactors(it.factors); if (unk.length) it.flags.push("규칙 미확인 변수 " + unk.join(","));
+    for (const ln of it.lines) {
+      if (ln.cls === "직접노무비" && ln.qty != null) {
+        const m = multiplier(it.factors, ln.rname, it.code); const raw = ln.qty / m; let base = raw;
+        // 명세서 소요량은 5자리 절사 표기 → 그 표기와 맞는 가장 짧은 공량을 찾음
+        for (const d of [2, 3, 4, 5, 6]) { const b = +raw.toFixed(d); const diff = b * m - ln.qty; if (diff > -1e-9 && diff < 1e-5 + 1e-9) { base = b; break; } }
+        ln.base = base;
+      } else ln.base = ln.qty;
+    }
+  }
+  return items;
+}
+
+// ───────────── 파서: 구 일위대가표 (2015 형식) ─────────────
+function parseOld(wb, srcId) {
+  const items = []; const fixes = [];
+  for (const sname of wb.SheetNames) {
+    if (["표지", "일위대가목차", "매크로"].includes(sname.trim())) continue;
+    const g = grid(wb.Sheets[sname]); let cur = null;
+    for (let r = 0; r < g.length; r++) {
+      const row = g[r].map(cellStr);
+      if (row[13] === "공량" || (row[14] === "단위" && row[15] === "소요량")) {
+        let code = String(row[0] || "").replace(/-/g, "");
+        const name = [row[1], row[3]].filter(Boolean).join(" ");
+        // 코드 위치자리 오류 보정 (옥내=1, 옥외=3)
+        if (/^W631[12]/.test(code) && !/매설/.test(name)) {
+          const want = /옥외/.test(name) ? "3" : /옥내/.test(name) ? "1" : null;
+          if (want && code[5] !== want) { fixes.push(`${sname}: ${code} → ${code.slice(0, 5) + want + code.slice(6)} (${name})`); code = code.slice(0, 5) + want + code.slice(6); }
+        }
+        cur = { src: srcId, sheet: sname.trim(), code, name, cond: row[8] && /5K/.test(row[8]) ? String(row[8]).replace(/\s/g, "") : condOf(name),
+          size: sizeOf(name), unit: null, factors: {}, lines: [], flags: [], total: null };
+        if (/철거|이설/.test(name)) cur.flags.push("철거/이설");
+        items.push(cur); continue;
+      }
+      if (!cur) continue;
+      const a = row[0], b = row[1];
+      if (a == null && b == null) continue;
+      if (a === "제적용변수" || (a == null && /^[A-Z]\d{2}=$/.test(String(b)))) {
+        for (let c = 1; c < 13; c += 2) { const k = row[c]; if (k && /^[A-Z]\d{2}=$/.test(String(k))) cur.factors[k.slice(0, 3)] = num(row[c + 1]); }
+        continue;
+      }
+      let rcode = a; if (typeof rcode === "number") rcode = String(Math.round(rcode));
+      const cls = CLS2015[row[8]] || clsOfCode(rcode);
+      if (cls === "간접재료비" && !cur.unit) cur.unit = row[14];
+      cur.lines.push({ cls, rcode: rcode == null ? "" : String(rcode), rname: b, unit: row[14],
+        base: num(row[13]) ?? num(row[15]), qty: num(row[15]), price: num(row[16]) });
+      if (num(row[19]) != null) cur.total = num(row[19]);
+    }
+  }
+  return { items, fixes };
+}
+
+// ───────────── 파서: 표준품셈 공량 엑셀 ('품셈공량' 시트) ─────────────
+function parsePumsem(wb, srcId) {
+  const sname = wb.SheetNames.find(n => n.trim() === "품셈공량");
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[sname], { defval: null });
+  const map = new Map();
+  for (const r of rows) {
+    const code = String(r["코드"] || "").trim(); if (!code) continue; const cond = String(r["조건"] || "").trim();
+    const k = code + "|" + cond;
+    if (!map.has(k)) map.set(k, { src: srcId, code, cond, name: String(r["명칭"] || ""), unit: r["단위"], size: num(r["SIZE"]) ?? sizeOf(r["명칭"]),
+      factors: {}, lines: [], flags: [], total: null });
+    const cls = String(r["비목"] || "직접노무비").trim(); const v = num(r["공량/수량"]);
+    map.get(k).lines.push({ cls, rcode: String(r["자원코드"] || ""), rname: r["자원명"], unit: r["자원단위"], base: v, qty: v, price: null });
+  }
+  return [...map.values()];
+}
+
+// ───────────── 파일 넣기 ─────────────
+// 파일명에서 기준일 추정: 26.10.22 / 2026-10-22 / 0515(월일, 올해) — 못 찾으면 sure=false
+function guessDate(fname, lastModified) {
+  let m = fname.match(/(?:20)?(\d{2})[.\-_](\d{1,2})[.\-_](\d{1,2})/);
+  if (m) return { date: `20${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`, sure: true };
+  m = fname.match(/(?:^|\D)(0[1-9]|1[0-2])([0-2]\d|3[01])(?:\D|$)/);
+  if (m) return { date: `${new Date().getFullYear()}-${m[1]}-${m[2]}`, sure: false };
+  return { date: new Date(lastModified).toISOString().slice(0, 10), sure: false };
+}
+async function addFiles(files) {
+  for (const f of files) {
+    log(`▶ ${f.name} 읽는 중…`);
+    try {
+      const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+      const isSpec = wb.SheetNames.some(n => n.trim() === "일위대가표");
+      const isPum = wb.SheetNames.some(n => n.trim() === "품셈공량");
+      const old = DB.sources.find(s => s.name === f.name);
+      if (old) removeSource(old.id, true);
+      const id = Date.now() + Math.floor(Math.random() * 1000);
+      const gd = guessDate(f.name, f.lastModified);
+      const src = { id, name: f.name, kind: isPum ? "표준품셈" : isSpec ? "명세서" : "구 일위대가", date: gd.date, unsure: isSpec && !gd.sure };
+      let items;
+      if (isPum) { items = parsePumsem(wb, id); const y = f.name.match(/(20\d{2})/); src.date = (y ? y[1] : new Date().getFullYear()) + "-01-01"; }
+      else if (isSpec) items = parseSpec(wb, id);
+      else { const r = parseOld(wb, id); items = r.items;
+        if (r.fixes.length) log(`  코드 보정 ${r.fixes.length}건 (위치자리 옥내/옥외 불일치): 예) ${r.fixes[0]}`);
+        const y = f.name.match(/(20\d{2})/); src.date = (y ? y[1] : "2015") + "-01-01"; }
+      if (!items.length) { log("  ✖ 일위대가 블록을 찾지 못했습니다."); continue; }
+      src.count = items.length; DB.sources.push(src); DB.items.push(...items);
+      log(`  ✔ ${src.kind}: 일위대가 ${items.length}건 (기준일 ${src.date})` + (src.unsure ? "  ⚠ 기준일을 확인하세요 — 최신 자료 판단에 쓰입니다" : ""));
+    } catch (e) { log("  ✖ 오류: " + e.message); console.error(e); }
+  }
+  rebuild(); save(); renderAll();
+}
+function removeSource(id, quiet) {
+  DB.sources = DB.sources.filter(s => s.id !== id); DB.items = DB.items.filter(i => i.src !== id);
+  if (!quiet) { rebuild(); save(); renderAll(); }
+}
+
+// ───────────── 색인 (공량·단가 최신값) ─────────────
+let IX = {};
+function rebuild() {
+  const srcById = Object.fromEntries(DB.sources.map(s => [s.id, s]));
+  const KR = { "명세서": "2", "표준품셈": "1", "구 일위대가": "0" };
+  const rank = it => { const s = srcById[it.src]; return (s ? s.date + KR[s.kind] : ""); };
+  const obs = {};      // code|cond|rcode → [{base,item,src}]
+  const tmpl = {};     // code|cond → 최신 항목
+  const prices = {};   // rcode → 최신 단가
+  const oldPrice = {}; // rcode → 구 일위대가 단가
+  for (const it of DB.items) {
+    const s = srcById[it.src]; if (!s) continue;
+    const k2 = it.code + "|" + it.cond;
+    if (!it.flags.includes("철거/이설")) {
+      if (!tmpl[k2] || rank(it) > rank(tmpl[k2])) tmpl[k2] = it;
+      for (const ln of it.lines) {
+        if (ln.cls !== "직접노무비" || ln.base == null) continue;
+        const k3 = k2 + "|" + ln.rcode; (obs[k3] ||= []).push({ base: ln.base, it, s, rname: ln.rname });
+      }
+    }
+    for (const ln of it.lines) {
+      if (!ln.rcode || ln.rcode.startsWith("*") || ln.price == null) continue;
+      const p = prices[ln.rcode];
+      if (!p || s.date > p.date || (s.date === p.date && s.kind === "명세서" && p.kind !== "명세서"))
+        prices[ln.rcode] = { price: ln.price, date: s.date, kind: s.kind, src: s.name, rname: ln.rname, unit: ln.unit };
+      if (s.kind === "구 일위대가" && oldPrice[ln.rcode] == null) oldPrice[ln.rcode] = ln.price;
+    }
+  }
+  for (const [k, v] of Object.entries(prices)) v.p2015 = oldPrice[k] ?? null;
+  // 직종별 공량 요약
+  const gong = {};
+  for (const [k3, list] of Object.entries(obs)) {
+    list.sort((x, y) => (y.s.date + KR[y.s.kind]).localeCompare(x.s.date + KR[x.s.kind]));
+    const latest = list[0]; const latestDate = latest.s.date;
+    const old = list.filter(o => o.s.kind === "구 일위대가");
+    const sameDate = list.filter(o => o.s.date === latestDate && o.s.kind === latest.s.kind);
+    const vals = [...new Set(sameDate.map(o => +o.base.toFixed(4)))];
+    gong[k3] = { k3, k2: k3.split("|").slice(0, 2).join("|"), rcode: k3.split("|")[2], rname: latest.rname, latest, list,
+      base2015: old.length ? old[0].base : null, isNew: latest.s.kind !== "구 일위대가", conflict: vals.length > 1 ? vals : null,
+      pum: (list.find(o => o.s.kind === "표준품셈") || {}).base ?? null };
+  }
+  // 추정: 같은 그룹(코드 앞6자리+조건)·직종의 변화율 중앙값
+  const ratios = {};
+  for (const g of Object.values(gong)) if (g.isNew && g.base2015) {
+    const gk = g.k2.slice(0, 6) + "|" + g.k2.split("|")[1] + "|" + g.rcode; (ratios[gk] ||= []).push(g.latest.base / g.base2015); }
+  for (const g of Object.values(gong)) {
+    if (g.isNew || g.base2015 == null) continue;
+    const r = ratios[g.k2.slice(0, 6) + "|" + g.k2.split("|")[1] + "|" + g.rcode];
+    if (r && r.length) { const s = [...r].sort((a, b) => a - b); g.estRatio = s[Math.floor(s.length / 2)]; g.est = +(g.base2015 * g.estRatio).toFixed(3); g.estN = r.length; }
+  }
+  IX = { srcById, tmpl, gong, prices };
+  $("#hdrMeta").textContent = `자료 ${DB.sources.length}개 · 일위대가 ${DB.items.length}건 · 공량 ${Object.keys(gong).length}개 직종항목`;
+}
+function effBase(k3, useEst) {
+  if (DB.overrides[k3] != null) return { v: DB.overrides[k3], st: "ed" };
+  const g = IX.gong[k3]; if (!g) return { v: null, st: "none" };
+  if (g.isNew) return { v: g.latest.base, st: g.conflict ? "bad" : "ok" };
+  if (useEst && g.est != null) return { v: g.est, st: "est" };
+  return { v: g.latest.base, st: "old" };
+}
+function effPrice(rcode, fallback) {
+  if (DB.priceOverrides[rcode] != null) return DB.priceOverrides[rcode];
+  return IX.prices[rcode] ? IX.prices[rcode].price : fallback;
+}
+const ST = { ok: ["s-ok", "✅ 최신"], old: ["s-old", "⚠ 2015"], ed: ["s-ed", "✏ 수정"], bad: ["s-bad", "❗ 불일치"], est: ["s-est", "🔶 추정"], none: ["s-bad", "없음"] };
+const badge = st => `<span class="badge ${ST[st][0]}">${ST[st][1]}</span>`;
+
+// ───────────── 일위대가 계산 ─────────────
+// opts: {base:(line)=>공량, price:(line)=>단가, rent:요율}
+function calcItem(tm, factors, opts) {
+  const rows = []; const by = {}; let hasRent = false; let worst = "ok"; let lab0 = 0; const f0 = noC(factors);
+  const order = { ok: 0, ed: 0, est: 1, old: 2, bad: 3, none: 4 };
+  for (const ln of tm.lines) {
+    if (ln.cls === "지급임차료") { hasRent = true; continue; }
+    let qty, st = null;
+    if (ln.cls === "직접노무비") {
+      const b = opts.base(ln); st = b.st; if (order[st] > order[worst]) worst = st;
+      qty = b.v == null ? 0 : b.v * multiplier(factors, ln.rname, tm.code);
+      if (b.v != null) lab0 += amtOf(b.v * multiplier(f0, ln.rname, tm.code) * (opts.price(ln) ?? 0));
+    } else qty = ln.base ?? ln.qty ?? 0;
+    const price = opts.price(ln) ?? 0; const amt = amtOf(qty * price);
+    rows.push({ ...ln, qty, price, amt, st }); (by[ln.cls] ||= []).push(amt);
+  }
+  const sub = {}; for (const [k, v] of Object.entries(by)) sub[k] = floor(v.reduce((a, b) => a + b, 0));
+  const labor = sub["직접노무비"] || 0;
+  // 지급임차료 = (C할증 제외 노무비, 절사 전) × 요율
+  const rent = hasRent ? floor(Math.round(lab0 * 10) / 10 * opts.rent) : 0;
+  const cExtra = labor - floor(lab0);
+  const mat = (sub["직접재료비"] || 0) + (sub["간접재료비"] || 0);
+  const exp = Object.entries(sub).filter(([k]) => !["직접노무비", "직접재료비", "간접재료비"].includes(k)).reduce((a, [, v]) => a + v, 0) + rent;
+  return { rows, sub, rent, rentBase: Math.round(lab0 * 10) / 10, cExtra, hasRent, mat, labor, exp, total: mat + labor + exp, worst };
+}
+
+// ───────────── ① 자료 관리 화면 ─────────────
+function renderSrc() {
+  const t = $("#srcTbl");
+  if (!DB.sources.length) { t.innerHTML = "<tr><td class='hint'>아직 넣은 자료가 없습니다.</td></tr>"; return; }
+  t.innerHTML = "<tr><th>파일</th><th>종류</th><th>기준일 (수정 가능)</th><th class='n'>일위대가</th><th></th></tr>" +
+    [...DB.sources].sort((a, b) => b.date.localeCompare(a.date)).map(s =>
+      `<tr><td>${esc(s.name)}</td><td>${s.kind}</td><td><input type="date" value="${s.date}" data-sd="${s.id}"> ${s.unsure ? '<span class="badge s-bad">기준일 확인 필요</span>' : ""}</td>
+       <td class="n">${fmt(s.count)}</td><td><button class="x" data-del="${s.id}" title="삭제">✖</button></td></tr>`).join("");
+}
+function verify() {
+  const el = $("#verifyLog"); el.hidden = false; const out = [];
+  for (const s of DB.sources.filter(s => s.kind === "명세서")) {
+    let ok = 0, bad = 0, okW = 0, badW = 0; const ex = [];
+    for (const it of DB.items.filter(i => i.src === s.id && i.total != null && i.lines.length)) {
+      const r = calcItem(it, it.factors, { base: ln => ({ v: ln.base, st: "ok" }), price: ln => ln.price, rent: 0.03 });
+      const w = it.code.startsWith("W63");
+      if (Math.abs(r.total - it.total) <= 1) { ok++; okW += w; } else { bad++; badW += w; if (ex.length < 30) ex.push(`  ${w ? "★배관 " : ""}${it.no} ${it.name}: 계산 ${fmt(r.total)} / 명세서 ${fmt(it.total)} ${it.flags.join(" ")}`); }
+    }
+    out.push(`[${s.name}] 전체 일치 ${ok} / 불일치 ${bad}   ·   배관(W63) 일치 ${okW} / 불일치 ${badW}  (±1원 허용)`, ...ex);
+  }
+  el.textContent = out.join("\n") || "명세서 자료가 없습니다.";
+}
+
+// ───────────── ② 공량 DB 화면 ─────────────
+let gRows = [];
+function renderGong() {
+  const pre = $("#gPrefix").value.trim().toUpperCase(); const q = $("#gSearch").value.trim().split(/\s+/).filter(Boolean);
+  const stf = $("#gStatus").value;
+  gRows = Object.values(IX.gong).filter(g => g.k2.startsWith(pre)).map(g => {
+    const [code, cond] = g.k2.split("|"); const tm = IX.tmpl[g.k2]; const e = effBase(g.k3, false);
+    return { g, code, cond, name: tm ? tm.name : "", size: tm ? tm.size : null, e };
+  }).filter(r => (!stf || r.e.st === stf) && q.every(w => (r.code + r.name + r.g.rname + r.cond).includes(w)))
+    .sort((a, b) => a.code.localeCompare(b.code) || a.cond.localeCompare(b.cond) || a.g.rcode.localeCompare(b.g.rcode));
+  $("#gCount").textContent = `${gRows.length}행`;
+  const shown = gRows.slice(0, 1500);
+  $("#gTbl").innerHTML = `<tr><th>코드</th><th>조건</th><th>명칭 (최근 자료)</th><th>직종</th><th class="n">2015 공량</th><th class="n">품셈 공량</th><th class="n">최신 공량</th>
+    <th class="n">변화</th><th>근거</th><th class="n">추정</th><th>상태</th><th>수정</th></tr>` + shown.map(r => {
+      const g = r.g; const ch = g.isNew && g.base2015 ? (g.latest.base / g.base2015 - 1) * 100 : null;
+      return `<tr><td>${r.code}</td><td>${r.cond}</td><td>${esc(r.name)}</td><td>${esc(g.rname)}</td>
+      <td class="n">${fmtq(g.base2015)}</td><td class="n">${fmtq(g.pum)}</td><td class="n">${g.isNew ? fmtq(g.latest.base) : ""}${g.conflict ? ` <span title="같은 자료 안의 다른 값: ${g.conflict.join(", ")}">❗</span>` : ""}</td>
+      <td class="n ${ch > 0 ? "up" : ch < 0 ? "down" : ""}">${ch == null ? "" : (ch > 0 ? "+" : "") + ch.toFixed(1) + "%"}</td>
+      <td class="hint">${g.isNew ? esc(g.latest.s.date + " " + g.latest.s.name) : "2015"}${g.list.length > 1 ? ` (${g.list.length}건)` : ""}</td>
+      <td class="n" title="${g.estN ? `변화율 ${(g.estRatio).toFixed(3)} (근거 ${g.estN}건)` : ""}">${g.est ?? ""}</td>
+      <td>${badge(r.e.st)}</td><td><input data-ov="${g.k3}" value="${DB.overrides[g.k3] ?? ""}"></td></tr>`;
+    }).join("") + (gRows.length > 1500 ? `<tr><td colspan="12" class="hint">… 1,500행까지만 표시합니다. 검색으로 좁혀주세요.</td></tr>` : "");
+}
+function exportGong() {
+  const aoa = [["코드", "조건", "명칭", "직종코드", "직종", "2015 공량", "품셈 공량", "최신 공량", "근거일", "근거자료", "추정 공량", "수정값", "적용 공량", "상태"]];
+  for (const r of gRows) { const g = r.g;
+    aoa.push([r.code, r.cond, r.name, g.rcode, g.rname, g.base2015, g.pum, g.isNew ? g.latest.base : null, g.latest.s.date, g.latest.s.name, g.est ?? null, DB.overrides[g.k3] ?? null, r.e.v, ST[r.e.st][1]]); }
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), "공량DB");
+  XLSX.writeFile(wb, `공량DB_${today()}.xlsx`);
+}
+const today = () => new Date().toISOString().slice(0, 10);
+
+// ───────────── ③ 단가 화면 ─────────────
+function renderPrice() {
+  $("#rentRate").value = DB.settings.rentRate;
+  const q = $("#pSearch").value.trim();
+  const rows = Object.entries(IX.prices).filter(([k, p]) => !q || (k + p.rname).includes(q)).sort((a, b) => a[0].localeCompare(b[0]));
+  $("#pTbl").innerHTML = `<tr><th>코드</th><th>명칭</th><th>단위</th><th class="n">최신 단가</th><th>근거</th><th class="n">2015 단가</th><th class="n">변화</th><th>수정</th></tr>` +
+    rows.map(([k, p]) => { const ch = p.p2015 && p.kind === "명세서" ? (p.price / p.p2015 - 1) * 100 : null;
+      return `<tr><td>${esc(k)}</td><td>${esc(p.rname)}</td><td>${esc(p.unit)}</td><td class="n">${fmt(p.price, p.price % 1 ? 2 : 0)}</td>
+      <td class="hint">${esc(p.date + " " + p.src)}</td><td class="n">${fmt(p.p2015)}</td><td class="n">${ch == null ? "" : (ch > 0 ? "+" : "") + ch.toFixed(1) + "%"}</td>
+      <td><input data-pov="${esc(k)}" value="${DB.priceOverrides[k] ?? ""}" style="width:100px"></td></tr>`; }).join("");
+}
+
+// ───────────── ④ 일위대가 생성 화면 ─────────────
+// 품셈 종류: pipe(설치) / rem(철거) / plastic(PP·FRP) / flush(OIL FLUSHING) / none(할증 없음)
+function famOf(code) {
+  const c = String(code || "").slice(0, 5);
+  if (c === "W6311" || c === "W6312") return "pipe";
+  if (c === "W6351" || c === "W6352") return "rem";
+  if (c === "W6342" || c === "W6343") return "plastic";
+  if (c === "W6331") return "flush";
+  return "none";
+}
+const PLASTIC = { W6342: { base: 0.4, step: 0.1, name: "PP" }, W6343: { base: 1.0, step: 0.2, name: "FRP" } };
+const BVAL = { B01: -0.8, B02: -0.7, B03: 0.2 };
+const FKEYS = ["A01", "A02", "A03", "A04", "A05", "F01", "F02"];
+// 규격 단중표 (매뉴얼 첨부#1) — 없으면 ASME B36.19 두께 참고값으로 계산
+const hasPW = () => !!REF.PIPE_W;
+const rhoOf = spec => /STS/.test(spec) ? 7.93 : 7.85;
+const odOf = size => hasPW() ? REF.PIPE_OD[REF.PIPE_SIZES.indexOf(size)] ?? null : null;
+const tFromW = (od, w, rho) => { const d = od * od - 4000 * w / (Math.PI * rho); return d > 0 ? (od - Math.sqrt(d)) / 2 : null; };
+function specW(spec, sch, size) {   // → {w, t, ref}
+  if (!hasPW() || !spec || !REF.PIPE_W[spec]) return null; const i = REF.PIPE_SIZES.indexOf(size); if (i < 0) return null;
+  const od = REF.PIPE_OD[i], rho = rhoOf(spec); const w = (REF.PIPE_W[spec][sch] || [])[i];
+  if (w != null) return { w, t: tFromW(od, w, rho), ref: false };
+  const t = /STS/.test(spec) && REF.PIPE_T_REF[sch] ? REF.PIPE_T_REF[sch][size] : null;
+  if (t) return { w: +(Math.PI * (od - t) * t * rho / 1000).toFixed(2), t, ref: true };
+  return null;
+}
+function rowT(m) {   // 품셈 행의 두께 (명칭의 t6.0 / *6t, 없으면 기준 단중으로 계산)
+  const a = /\bt([\d.]+)\b/.exec(m.name) || /\*([\d.]+)t\b/i.exec(m.name); if (a) return +a[1];
+  const bw = baseW(m.code), od = odOf(m.size); return bw && od ? tFromW(od, bw, 7.85) : null;
+}
+let BASEW = null;   // 코드 → 품셈 기준 단중(kg/m), 품셈 자료 명칭의 '(4.1kg/m)'에서 읽음
+function baseW(code) {
+  if (!BASEW) { BASEW = {}; for (const it of DB.items) { const m = /\(([\d.]+)kg\/m\)/.exec(it.name); if (m && !BASEW[it.code]) BASEW[it.code] = +m[1]; } }
+  return BASEW[code] ?? null;
+}
+function groups() {
+  const gs = {};
+  for (const [k2, it] of Object.entries(IX.tmpl)) {
+    const [code, cond] = k2.split("|"); if (!code.startsWith("W63")) continue;
+    // 플랜트배관·취부류(W6315~W6322)는 6번째 자리(위치·접합 / 압력등급)까지 나눔
+    const gk = (pipeTitle(code) || /^W63(1[5-9]|2[0-2])/.test(code) ? code.slice(0, 6) : code.slice(0, 5)) + "|" + cond;
+    (gs[gk] ||= { gk, members: [] }).members.push(it);
+  }
+  for (const g of Object.values(gs)) {
+    const [p, cond] = g.gk.split("|");
+    const any = g.members.find(m => /kg\/m|Lbs|#|Elbow|Tee|Cross/.test(m.name)) || g.members[0];
+    const [pos, joint] = pipeTitle(p) ? (CODE1[p[5]] || ["", ""]) : ["", ""];
+    const kind = pipeTitle(p) || any.name.replace(/\s*\d+(\.\d+)?\s*(MM|A)\b.*$/i, "");
+    g.fam = famOf(p); g.pos = pos; g.joint = joint; g.cond = cond;
+    g.label = `${p}xx ${kind} ${pos} ${joint} ${cond}`.replace(/\s+/g, " ").trim();
+    g.members.sort((a, b) => (a.size ?? 1e9) - (b.size ?? 1e9));
+  }
+  // W6312(SCH40)에 없는 SIZE → 같은 위치·접합·조건의 W6311(탄소강관) 행을 대체 후보로
+  for (const g of Object.values(gs)) {
+    g.subst = [];
+    if (!g.gk.startsWith("W6312")) continue;
+    const alt = gs["W6311" + g.gk.slice(5)]; if (!alt) continue;
+    const have = new Set(g.members.map(m => m.size));
+    const seen = new Set();
+    for (const m of alt.members) if (m.size != null && !have.has(m.size) && !seen.has(m.size)) { seen.add(m.size); g.subst.push(m); }
+  }
+  return Object.values(gs).sort((a, b) => a.gk.localeCompare(b.gk));
+}
+let GROUPS = [];
+const curGroup = () => GROUPS.find(x => x.gk === $("#bGroup").value);
+function substView(g) {
+  if (!$("#bSubst").checked) return [];
+  if ($("#bA05Mode").value !== "spec") return g.subst;
+  const by = {}; g.subst.forEach(m => (by[m.size] ||= []).push(m));
+  return Object.values(by).map(list => { const sw = specW($("#bSpec").value, $("#bSch").value, list[0].size);
+    if (!sw || list.length === 1) return list; return [list.reduce((a, b) => Math.abs(rowT(a) - sw.t) <= Math.abs(rowT(b) - sw.t) ? a : b)]; }).flat();
+}
+const viewOf = g => g ? g.members.concat(substView(g)).sort((a, b) => (a.size ?? 1e9) - (b.size ?? 1e9)) : [];
+// C01·C02 선택지(공통적용기준 발췌)는 자료 팩(REF)에 있음 — 공개 코드에 문서 내용을 두지 않음
+const C01_OPTS_DEF = [["", "해당 없음 (0%)", 0]], C02_OPTS_DEF = [["", "해당 없음 (0%)", 0]];
+const c01Opts = () => REF.C01_OPTS || C01_OPTS_DEF, c02Opts = () => REF.C02_OPTS || C02_OPTS_DEF;
+function c02Value() {
+  const o = c02Opts().find(x => x[0] === (DB.settings.c02 || "")); if (!o) return 0;
+  if (o[2] !== "H") return o[2];
+  const h = num(DB.settings.cHeight) || 60, steps = Math.ceil(Math.max(0, h - 60) / 10);
+  return o[0] === "s6" ? +(0.2 + 0.04 * steps).toFixed(3) : +(0.12 + 0.02 * steps).toFixed(3);
+}
+function cFactorsAll() {
+  const f = {}; const c1 = (c01Opts().find(x => x[0] === (DB.settings.c01 || "")) || [, , 0])[2]; const c2 = c02Value();
+  if (c1) f.C01 = c1; if (c2) f.C02 = c2;
+  return { ...f, ...parseFactors(DB.settings.cFactors) };
+}
+function renderCSum() { setTimeout(renderPreview); const f = cFactorsAll(); $("#cSum").textContent = "적용 C할증: " + (factorText(f) || "없음") + (Object.keys(f).length ? ` → ×${Object.values(f).reduce((a, b) => a + b, 1).toFixed(3)}` : ""); }
+function renderGenForm() {
+  BASEW = null; GROUPS = groups(); const sel = $("#bGroup"); const keep = sel.value;
+  sel.innerHTML = GROUPS.map(g => `<option value="${g.gk}">${esc(g.label)} (${g.members.length})</option>`).join("");
+  if (keep && GROUPS.some(g => g.gk === keep)) sel.value = keep;
+  if ($("#c01").dataset.n !== String(c01Opts().length)) { $("#c01").dataset.n = String(c01Opts().length);
+    $("#c01").innerHTML = c01Opts().map(o => `<option value="${o[0]}">${o[1]}</option>`).join("");
+    $("#c02").innerHTML = c02Opts().map(o => `<option value="${o[0]}">${o[1]}</option>`).join("");
+  }
+  $("#c01").value = DB.settings.c01 || ""; $("#c02").value = DB.settings.c02 || ""; $("#cHeight").value = DB.settings.cHeight ?? "";
+  $("#cHeightWrap").hidden = !/6$/.test(DB.settings.c02 || ""); renderCSum();
+  if ($("#bMat").dataset.ref !== String(!!REF.F01_TABLE) + hasPW()) {
+    $("#bMat").dataset.ref = String(!!REF.F01_TABLE) + hasPW();
+    $("#bMat").innerHTML = `<option value="">탄소강 (F01 없음)</option>` + Object.keys(REF.F01_TABLE || {}).map(k => `<option>${esc(k)}</option>`).join("");
+    $("#bSpec").innerHTML = hasPW() ? Object.keys(REF.PIPE_W).filter(k => k !== "SPP (KS D 3507)").map(k => `<option>${esc(k)}</option>`).join("") : "";
+    fillSch();
+  }
+  $("#cFactors").value = DB.settings.cFactors; $("#commonFactors").value = DB.settings.commonFactors; $("#useEst").checked = DB.settings.useEst;
+  renderFam();
+}
+function fillSch() { const sp = $("#bSpec").value; if (!hasPW() || !REF.PIPE_W[sp]) return; const keep = $("#bSch").value;
+  $("#bSch").innerHTML = Object.keys(REF.PIPE_W[sp]).map(k => `<option>${k}</option>`).join(""); if ([...$("#bSch").options].some(o => o.value === keep)) $("#bSch").value = keep; }
+// 그룹 종류에 따라 입력칸 보이기/숨기기
+function renderFam() {
+  const g = curGroup(); const fam = g ? g.fam : "none";
+  $("#fsPipe").hidden = !(fam === "pipe" || fam === "rem"); $("#fsPlastic").hidden = fam !== "plastic"; $("#fsFlush").hidden = fam !== "flush";
+  $("#bWorkWrap").hidden = fam !== "pipe"; $("#bRemWrap").hidden = fam !== "rem";
+  $("#bMatRow").hidden = fam !== "pipe"; $("#bA01Row").hidden = fam !== "pipe";
+  $("#bSubstWrap").hidden = !(g && g.subst.length);
+  const mode = $("#bA05Mode").value; $("#bSchWrap").hidden = $("#bSpecWrap").hidden = mode !== "spec"; $("#bWWrap").hidden = mode !== "w";
+  if (fam === "plastic") { const pl = PLASTIC[g.gk.slice(0, 5)];
+    if (num($("#bEa").value) == null || $("#bEa").dataset.fam !== pl.name) { $("#bEa").value = pl.base; $("#bEa").dataset.fam = pl.name; }
+    $("#bPlHint").textContent = `${pl.name} 품셈 기준: FITTING·Bracket·밸브 ${pl.base} EA/m. ${pl.step} EA/m 증감마다 ±10% (A01). 설치높이 지상 4m 초과마다 +3% (A02, 4m 단위로 계산 — 해석 확인 필요). 기계실 +50% (A03).`; }
+  const NOTE = {
+    pipe: "할증: A01 FITTING · A02 기계실 · A03 매설 · A04 비파괴(공통 변수) · A05 두께 · F01/F02 재질 · B 철거·이설" +
+      (g && g.gk.startsWith("W6312") ? "  ※ STS·합금강은 이 표 + 재질(F01) + 두께(A05)로 산정 (STS 전용 품셈 없음)" :
+       g && g.gk.startsWith("W6311") ? "  ※ SPP용 표. STS·SPPS는 W6312 그룹을 쓰세요" : ""),
+    rem: "철거 전용 품셈: A01 일괄철거 −0.3 · A02 기계실 · A03 매설 · A05 두께 (B할증 중복 금지, 재질 할증 없음)",
+    plastic: "PP·FRP 배관: A01 FITTING EA/m · A02 설치높이 · A03 기계실 (플랜트배관과 코드 의미가 다름)",
+    flush: "OIL FLUSHING: A01 Scale 조도 (200# 기준)",
+    none: "이 품셈에는 할증 코드가 없습니다 (탄소강 기준 공량, 공구손료·장비 별도). C할증만 적용됩니다." };
+  $("#famNote").textContent = NOTE[fam];
+  renderSizes();
+}
+function v1Label() {
+  const g = curGroup(); if (!g) return "";
+  if (g.fam === "pipe") return $("#bA01Mode").value === "fit" ? "비율%" : "A01";
+  if (g.fam === "plastic") return "EA/m";
+  return "";
+}
+function renderSizes() {
+  const g = curGroup(); const fam = g ? g.fam : "none"; const v1 = v1Label(); const amode = $("#bA05Mode").value;
+  const wOn = (fam === "pipe" || fam === "rem") && (amode === "w" || amode === "spec"); const specOn = wOn && amode === "spec";
+  const ph1 = fam === "plastic" ? $("#bEa").value : $("#bFit").value;
+  $("#bSzHelp").innerHTML = `SIZE 선택${v1 ? ` · 칸에 SIZE별 <b>${v1}</b>` : ""}${wOn ? " · <b>단중 kg/m</b>" : ""}${v1 || wOn ? " 입력 (비우면 기본값)" : ""}`;
+  const isSub = m => g && !g.members.includes(m);
+  const view = viewOf(g); const nSize = {}; view.forEach(m => nSize[m.size] = (nSize[m.size] || 0) + 1);
+  $("#bSizes").innerHTML = view.map((m, i) => {
+    const th = /\bt([\d.]+)\b/.exec(m.name) || /\*([\d.]+)t\b/i.exec(m.name);   // 같은 SIZE가 두께별로 여러 행이면 두께 표시
+    const lab = `${m.size ?? "?"}${m.size ? (/MM/i.test(m.name) ? "MM" : "A") : ""}${nSize[m.size] > 1 && th ? ` t${th[1]}` : ""}`;
+    const ok = IX.gong[m.code + "|" + m.cond + "|" + (m.lines.find(l => l.cls === "직접노무비") || {}).rcode]?.isNew ? "✅" : "";
+    const bw = baseW(m.code);
+    const hasIn = v1 || wOn; const sw = specOn ? specW($("#bSpec").value, $("#bSch").value, m.size) : null;
+    const twTag = sw ? `<span class="tw" title="${sw.ref ? "매뉴얼 단중표에 없음 → ASME B36.19 두께 참고값 (사양서 확인)" : "매뉴얼 단중표"}">t${sw.t.toFixed(2)}${sw.ref ? "※" : ""}</span>` : "";
+    return `<div class="sz"><label title="${esc(m.code)}${bw ? ` · 품셈 단중 ${bw}kg/m` : ""}"><input type="checkbox" data-sz="${i}" ${isSub(m) ? "" : "checked"}> <b>${lab}</b>${ok}${twTag}${isSub(m) ? '<span class="badge s-est">↪W6311</span>' : ""}</label>` +
+      (hasIn ? `<div class="in">` : "") +
+      (v1 ? `<span class="u">${v1}</span><input type="text" data-szv="${i}" placeholder="${esc(ph1)}" title="${v1}">` : "") +
+      (wOn ? (() => {
+        const tip = `실제 단중 kg/m · 품셈 기준 ${bw ?? "?"}kg/m${rowT(m) ? ` (t${(+rowT(m)).toFixed(1)})` : ""}`;
+        return `<span class="u">kg/m</span><input type="text" data-szw="${i}" value="${sw ? sw.w : ""}" placeholder="${esc(specOn ? "표에 없음" : ($("#bW").value || (bw ?? "")))}" title="${tip}">`; })() : "") +
+      (hasIn ? `</div>` : "") + `</div>`; }).join("");
+  renderPreview();
+}
+function f01Of(mat, size) {
+  if (!mat || size == null) return 0; if (!REF.F01_TABLE) return null; const i = REF.F01_COLS.findIndex(c => size <= c); if (i < 0) return null;
+  const v = REF.F01_TABLE[mat][i]; return v == null ? null : +(v / 100).toFixed(4);
+}
+function a05Of(sch, size) { if (!sch) return 0; const i = REF.A05_SIZES.indexOf(size); return i < 0 ? null : REF.A05_TABLE[sch][i]; }
+// SIZE별 입력칸 값 (현재 그룹 화면에 그 SIZE가 있으면), 없으면 null
+function sizeInput(size, attr) {
+  const i = viewOf(curGroup()).findIndex(m => m.size === size); if (i < 0) return null;
+  const el = document.querySelector(`#bSizes input[${attr}="${i}"]`); return el ? num(el.value) : null;
+}
+// 폼 선택값 → 한 품목의 할증. it: 일위대가 템플릿(코드·SIZE·조건)
+function formFactors(it) {
+  const code = it.code, size = it.size, fam = famOf(code);
+  const [pos, joint] = pipeTitle(code) ? (CODE1[code[5]] || ["", ""]) : ["", ""];
+  const r = { A01: 0, A02: 0, A03: 0, A04: 0, A05: 0, F01: 0, F02: 0, B: "", warn: [], note: "" };
+  if (fam === "pipe" || fam === "rem") {
+    const place = $("#bPlace").value;
+    if (fam === "pipe") { let v = sizeInput(size, "data-szv"); if (v == null) v = num($("#bFit").value);
+      r.A01 = v == null ? 0 : ($("#bA01Mode").value === "fit" ? +((v - 30) / 100).toFixed(3) : +v); }
+    else r.A01 = num($("#bRemMode").value) || 0;
+    if (place === "기계실") { r.A02 = 0.5; if (pos !== "옥내") r.warn.push("기계실은 옥내 품셈에만"); }
+    if (place === "매설") { r.A03 = -0.3; if (fam === "pipe") r.A01 = 0; if (pos !== "옥외") r.warn.push("매설은 옥외 품셈에만"); }
+    const mode = $("#bA05Mode").value;
+    if (mode === "spec" || mode === "w") {
+      let w = sizeInput(size, "data-szw"); const sw = mode === "spec" ? specW($("#bSpec").value, $("#bSch").value, size) : null;
+      if (w == null) w = mode === "spec" ? (sw ? sw.w : null) : num($("#bW").value);
+      const bw = baseW(code);
+      if (w && bw) r.A05 = +(bw / w - 1).toFixed(3); else r.warn.push(`${size} 단중 ${w ? "" : "없음(직접 입력)"}${bw ? "" : " · 품셈 기준 단중 없음"}`.trim());
+      if (sw && sw.ref) r.warn.push(`${size} 두께는 ASME 참고값(매뉴얼 표 없음)`);
+      if (sw && rowT(it) && Math.abs(rowT(it) - sw.t) > 1.0) r.warn.push(`${size} 품셈 행 두께 t${rowT(it).toFixed(1)}와 실제 t${sw.t.toFixed(1)} 차이 큼`);
+    }
+    if (fam === "pipe") {
+      const mat = $("#bMat").value; const f = f01Of(mat, size); if (f === null) r.warn.push(`${size} F01 표에 없음`);
+      if (joint === "나사식") r.F02 = f ?? 0; else r.F01 = f ?? 0;
+      if (/스테인레스|STS/.test(mat) && code.startsWith("W6311") && !(curGroup() || { gk: "" }).gk.startsWith("W6312")) r.warn.push("STS는 보통 W6312(SCH40) 그룹으로 산정 (포스코 명세서 사례)");
+      r.B = $("#bWork").value;
+    }
+    const specTxt = mode === "spec" ? $("#bSpec").value.replace("SPPS250", "SPPS") : "";
+    const matTxt = specTxt || (fam === "pipe" ? (($("#bMat").value || "").match(/스테인레스/) ? "STS" : ($("#bMat").value ? $("#bMat").value.split(/[ ,(]/)[0] : "SPPS")) : "");
+    const schTxt = mode === "spec" ? $("#bSch").value : "";
+    const posTxt = place === "기계실" ? "기계실" : place === "매설" ? "옥외매설" : pos;
+    r.name = $("#bName").value.replace("{품셈}", fam === "rem" ? "철거 " : "").replace("{재질}", matTxt).replace("{SCH}", schTxt).replace("{위치}", posTxt)
+      .replace("{접합}", joint || "").replace("{SIZE}", size ?? "").replace("{조건}", it.cond || "").replace(/\s+/g, " ").trim();
+  } else if (fam === "plastic") {
+    const pl = PLASTIC[code.slice(0, 5)]; let ea = sizeInput(size, "data-szv"); if (ea == null) ea = num($("#bEa").value) ?? pl.base;
+    r.A01 = +(((ea - pl.base) / pl.step) * 0.1).toFixed(3);
+    const h = num($("#bHt").value) || 0; r.A02 = h > 4 ? +(Math.ceil((h - 4) / 4) * 0.03).toFixed(3) : 0;
+    if ($("#bPlMech").checked) r.A03 = 0.5;
+    r.name = it.name;
+  } else if (fam === "flush") { r.A01 = num($("#bRough").value) || 0; r.name = it.name; }
+  else r.name = it.name;
+  return r;
+}
+const jobExtra = j => parseFactors(j.extra);
+// 행의 할증 (빈 값·0은 넣지 않음 → 공통 변수가 살아 있게)
+function jobFactors(j) {
+  const own = {}; for (const k of FKEYS) if (j[k]) own[k] = +j[k];
+  if (j.B && BVAL[j.B] != null) own[j.B] = BVAL[j.B];
+  return { ...parseFactors(DB.settings.commonFactors), ...own, ...jobExtra(j), ...cFactorsAll() };
+}
+function renderPreview() {
+  const g = curGroup(); const el = $("#bPreview"); const view = viewOf(g); if (!g || !view.length) { el.textContent = ""; return; }
+  const cb = document.querySelector("#bSizes input[data-sz]:checked"); const it = view[cb ? +cb.dataset.sz : 0];
+  const ff = formFactors(it); const f = jobFactors({ ...ff, extra: "" });
+  const trades = it.lines.filter(l => l.cls === "직접노무비").map(l => `${l.rname} ×${multiplier(f, l.rname, it.code).toFixed(3)}`);
+  const per = [...document.querySelectorAll("#bSizes input[data-sz]:checked")].slice(0, 30).map(c => { const m = view[+c.dataset.sz]; const x = formFactors(m);
+    return `${m.size}: ${FKEYS.filter(k => x[k]).map(k => k + "=" + x[k]).join(" ") || "0"}`; });
+  el.innerHTML = `<b>SIZE별 할증</b> ${esc(per.join(" · "))}<br><b>미리보기 (${it.size ?? ""} 기준)</b> ${esc(factorText(f) || "할증 없음")} → ${esc(trades.join(" · "))}` +
+    (ff.warn.length ? `<br><span style="color:var(--bad)">확인: ${esc(ff.warn.join(", "))}</span>` : "");
+}
+function bulkAdd() {
+  const g = curGroup(); if (!g) return; const view = viewOf(g);
+  const warn = new Set(); let n = 0;
+  document.querySelectorAll("#bSizes input[data-sz]:checked").forEach(cb => {
+    const it = view[+cb.dataset.sz]; const ff = formFactors(it); ff.warn.forEach(w => warn.add(w));
+    const sub = !g.members.includes(it);
+    DB.jobs.push({ id: Date.now() + Math.random(), k2: it.code + "|" + it.cond, name: ff.name, ...Object.fromEntries(FKEYS.map(k => [k, ff[k]])),
+      B: ff.B, extra: "", note: sub ? `${g.gk.slice(0, 5)}에 없는 SIZE → ${it.code.slice(0, 5)} 대체` : "" }); n++;
+  });
+  $("#bMsg").textContent = `${n}행 추가` + (warn.size ? " · 확인 필요: " + [...warn].join(", ") : "");
+  save(); renderGen();
+}
+function applyToChecked() {
+  const idx = [...document.querySelectorAll("#genTbl input[data-sel]:checked")].map(x => +x.dataset.sel);
+  if (!idx.length) { $("#bMsg").textContent = "생성 목록에서 바꿀 행을 먼저 체크하세요."; return; }
+  const warn = new Set();
+  for (const i of idx) {
+    const j = DB.jobs[i]; const tm = IX.tmpl[j.k2]; if (!tm) continue;
+    const ff = formFactors(tm); ff.warn.forEach(w => warn.add(w));
+    Object.assign(j, Object.fromEntries(FKEYS.map(k => [k, ff[k]])), { B: ff.B, name: ff.name });
+  }
+  $("#bMsg").textContent = `${idx.length}행에 적용` + (warn.size ? " · 확인 필요: " + [...warn].join(", ") : "");
+  save(); renderGen();
+}
+// 예전 형식(기타 변수에 A02·A03·B 등)을 칸으로 옮김
+function migrateJob(j) {
+  if (j._v2) return; const ex = parseFactors(j.extra); const rest = {};
+  for (const [k, v] of Object.entries(ex)) {
+    if (FKEYS.includes(k)) j[k] = v; else if (BVAL[k] != null && !j.B) j.B = k; else rest[k] = v; }
+  for (const k of FKEYS) j[k] = j[k] || 0; j.extra = factorText(rest); j._v2 = true;
+}
+function calcJob(j) {
+  const tm = IX.tmpl[j.k2]; if (!tm) return null; const k2 = j.k2;
+  return calcItem(tm, jobFactors(j), { base: ln => effBase(k2 + "|" + ln.rcode, DB.settings.useEst), price: ln => effPrice(ln.rcode, ln.price), rent: DB.settings.rentRate });
+}
+function renderGen() {
+  const t = $("#genTbl");
+  if (!DB.jobs.length) { t.innerHTML = "<tr><td class='hint'>위에서 일괄 추가하세요.</td></tr>"; $("#genMsg").textContent = ""; return; }
+  DB.jobs.forEach(migrateJob);
+  const cnt = {}; DB.jobs.forEach(j => cnt[j.name] = (cnt[j.name] || 0) + 1);
+  const dup = DB.jobs.filter(j => cnt[j.name] > 1).length;
+  t.innerHTML = `<tr><th><input type="checkbox" id="selAll" title="전체 선택"></th><th>#</th><th>품명</th><th>코드</th><th>단위</th>` +
+    FKEYS.map(k => `<th>${k}</th>`).join("") + `<th>B</th><th>기타 변수</th>
+    <th class="n">재료비</th><th class="n">노무비</th><th class="n">경비</th><th class="n">합계</th><th>공량</th><th></th></tr>` +
+    DB.jobs.map((j, i) => { const r = calcJob(j); const tm = IX.tmpl[j.k2]; const d = cnt[j.name] > 1;
+      return `<tr data-j="${i}"><td><input type="checkbox" data-sel="${i}"></td><td>${i + 1}</td>
+      <td><input class="w" data-jf="name" value="${esc(j.name)}" ${d ? 'style="border-color:var(--bad);background:#fff5f4" title="같은 품명이 또 있습니다 — 코드를 확인하세요"' : ""}></td>
+      <td title="${esc(j.note || "")}">${j.k2.replace("|", " ")}${j.note ? ' <span class="badge s-est">대체</span>' : ""}</td><td>${esc(tm ? tm.unit || "TON" : "")}</td>
+      ${FKEYS.map(k => `<td><input data-jf="${k}" value="${j[k] || 0}" style="width:54px"></td>`).join("")}
+      <td><select data-jf="B"><option value="">-</option>${Object.keys(BVAL).map(b => `<option ${j.B === b ? "selected" : ""}>${b}</option>`).join("")}</select></td>
+      <td><input data-jf="extra" value="${esc(j.extra)}" style="width:110px"></td>
+      ${r ? `<td class="n">${fmt(r.mat)}</td><td class="n">${fmt(r.labor)}</td><td class="n">${fmt(r.exp)}</td><td class="n"><b>${fmt(r.total)}</b></td><td>${badge(r.worst)}</td>`
+          : `<td colspan="5" class="hint">템플릿 없음</td>`}
+      <td><button class="b2" data-det="${i}">상세</button> <button class="x" data-jdel="${i}">✖</button></td></tr>`; }).join("");
+  $("#genMsg").innerHTML = `${DB.jobs.length}행` + (dup ? ` · <span style="color:var(--bad)">품명 중복 ${dup}행 (빨간 칸)</span>` : "");
+}
+function detailRows(j) {
+  const r = calcJob(j); const f = jobFactors(j); const out = [];
+  for (const ln of r.rows) out.push([ln.cls, ln.rcode, ln.rname, ln.unit, +ln.qty.toFixed(5), ln.price, ln.amt, ln.st ? ST[ln.st][1] : ""]);
+  if (r.hasRent) out.push(["지급임차료", "********", "지급임차료", "", DB.settings.rentRate, r.rentBase, r.rent, ""]);
+  if (r.cExtra) out.push(["C할증분", "*(참조)*", "직접노무비에 포함된 금액", "", null, null, r.cExtra, ""]);
+  return { r, f, out };
+}
+function showDetail(i) {
+  const j = DB.jobs[i]; const { r, f, out } = detailRows(j);
+  $("#dlgT").textContent = j.name;
+  $("#dlgB").innerHTML = `<table><tr><th>비목</th><th>코드</th><th>명칭</th><th>단위</th><th class="n">소요량</th><th class="n">단가</th><th class="n">금액</th><th>공량 근거</th></tr>` +
+    out.map(o => `<tr><td>${o[0]}</td><td>${esc(o[1])}</td><td>${esc(o[2])}</td><td>${esc(o[3])}</td><td class="n">${o[4] ?? ""}</td><td class="n">${fmt(o[5], 1)}</td><td class="n">${fmt(o[6], 1)}</td><td>${o[7]}</td></tr>`).join("") +
+    `<tr><td colspan="6"><b>재료비 ${fmt(r.mat)} · 노무비 ${fmt(r.labor)} · 경비 ${fmt(r.exp)}</b></td><td class="n"><b>${fmt(r.total)}</b></td><td></td></tr>
+     <tr><td colspan="8" class="hint">적용변수: ${esc(factorText(f))}</td></tr></table>`;
+  dlg.showModal();
+}
+function exportGen() {
+  if (!DB.jobs.length) return;
+  const sum = [["번호", "품명", "품셈코드", "조건", "단위", "재료비", "노무비", "경비", "합계", "적용변수", "공량 근거", "비고"]];
+  const det = [["번호", "비목", "단가CODE", "품명", "단위", "소요량", "단가", "금액", "비목계"]];
+  DB.jobs.forEach((j, i) => {
+    const tm = IX.tmpl[j.k2]; if (!tm) return; const { r, f, out } = detailRows(j); const no = `[${String(i + 1).padStart(5, "0")}]`;
+    const [code, cond] = j.k2.split("|");
+    sum.push([no, j.name, code, cond, tm.unit || "TON", r.mat, r.labor, r.exp, r.total, factorText(f), ST[r.worst][1], j.note || ""]);
+    det.push([no, "", code, j.name, tm.unit || "TON", null, null, null, r.total]);
+    let prev = null;
+    out.forEach((o, k) => { const last = k === out.length - 1 || out[k + 1][0] !== o[0];
+      det.push(["", o[0] === prev ? "" : o[0], o[1], o[2], o[3], o[4], o[5], o[6], last ? (o[0] === "지급임차료" ? r.rent : o[0] === "C할증분" ? r.cExtra : r.sub[o[0]]) : null]); prev = o[0]; });
+    det.push(["", "적용변수", "", factorText(f)]); det.push([]);
+  });
+  const wb = XLSX.utils.book_new();
+  const s1 = XLSX.utils.aoa_to_sheet(sum); s1["!cols"] = [{ wch: 9 }, { wch: 50 }, { wch: 11 }, { wch: 8 }, { wch: 6 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 50 }, { wch: 10 }];
+  const s2 = XLSX.utils.aoa_to_sheet(det); s2["!cols"] = [{ wch: 9 }, { wch: 11 }, { wch: 12 }, { wch: 46 }, { wch: 6 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
+  XLSX.utils.book_append_sheet(wb, s1, "일위대가총괄표"); XLSX.utils.book_append_sheet(wb, s2, "일위대가표");
+  XLSX.writeFile(wb, `배관_일위대가_${today()}.xlsx`);
+}
+
+// ───────────── 이벤트 ─────────────
+function renderAll() { $("#refWarn").hidden = !!(REF.F01_TABLE && DB.items.length);
+  if (REF.FAC_HTML) $("#facBody").innerHTML = REF.FAC_HTML; renderSrc(); renderGong(); renderPrice(); renderGenForm(); renderGen(); }
+$("#nav").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "t-" + b.dataset.t)); };
+const drop = $("#drop");
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); addFiles([...e.dataTransfer.files]); };
+$("#fileIn").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
+$("#srcTbl").onclick = e => { const id = e.target.dataset.del; if (id && confirm("이 자료를 삭제할까요?")) removeSource(+id); };
+$("#srcTbl").onchange = e => { const id = e.target.dataset.sd; if (!id) return; const sc = DB.sources.find(s => s.id === +id); sc.date = e.target.value; sc.unsure = false; rebuild(); save(); renderAll(); };
+$("#btnVerify").onclick = verify;
+$("#btnBackup").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB)], { type: "application/json" }));
+  a.download = `배관일위대가_백업_${today()}.json`; a.click(); };
+$("#restoreIn").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text());
+    if (!d.refTables && !(d.sources && d.items)) throw new Error("자료 팩·백업 파일 형식이 아닙니다");
+    if (d.sources && d.items) {
+      if (DB.items.length && !confirm("현재 자료를 이 파일 내용으로 바꿀까요? (생성 목록·수정값도 파일 기준으로 바뀝니다)")) return;
+      const keepRef = DB.refTables; DB = { ...EMPTY(), ...d, settings: { ...EMPTY().settings, ...(d.settings || {}) } };
+      if (!DB.refTables) DB.refTables = keepRef;
+    } else DB.refTables = d.refTables;
+    BASEW = null; loadRef(); rebuild(); save(); renderAll(); alert("불러왔습니다."); }
+  catch (er) { alert("복원 실패: " + er.message); } e.target.value = ""; };
+$("#btnReset").onclick = () => { if (confirm("모든 자료·수정값·생성 목록을 지울까요? (백업을 먼저 권장)" + (SEED_DATA ? "\n기본 자료(내장)는 다시 들어갑니다." : ""))) {
+  const keepRef = DB.refTables; DB = SEED_DATA ? { ...EMPTY(), ...JSON.parse(JSON.stringify(SEED_DATA)) } : EMPTY(); DB.refTables = keepRef;
+  loadRef(); rebuild(); save(); renderAll(); } };
+["#gPrefix", "#gSearch", "#gStatus"].forEach(s => $(s).oninput = renderGong);
+$("#gExport").onclick = exportGong;
+$("#gTbl").onchange = e => { const k = e.target.dataset.ov; if (!k) return; const v = num(e.target.value);
+  if (v == null) delete DB.overrides[k]; else DB.overrides[k] = v; save(); renderGong(); renderGen(); };
+$("#pSearch").oninput = renderPrice;
+$("#rentRate").onchange = e => { DB.settings.rentRate = num(e.target.value) ?? 0.03; save(); renderGen(); };
+$("#pTbl").onchange = e => { const k = e.target.dataset.pov; if (!k) return; const v = num(e.target.value);
+  if (v == null) delete DB.priceOverrides[k]; else DB.priceOverrides[k] = v; save(); renderPrice(); renderGen(); };
+$("#bGroup").onchange = renderFam;
+$("#bAll").onclick = () => { document.querySelectorAll("#bSizes input[data-sz]").forEach(c => c.checked = true); renderPreview(); };
+$("#bNone").onclick = () => { document.querySelectorAll("#bSizes input[data-sz]").forEach(c => c.checked = false); renderPreview(); };
+$("#bAdd").onclick = bulkAdd;
+$("#bApply").onclick = applyToChecked;
+$("#bA01Mode").onchange = e => { const fit = e.target.value === "fit"; $("#bFit").value = fit ? 30 : 0;
+  $("#bA01Hint").textContent = fit ? "A01 = 비율 − 30%. 30% = 품셈 표준(A01 0). FITTING 없으면 0% → −0.3. 공장제작 최대 −30%." : "A01 값을 그대로 씁니다 (예: 0.15, −0.3). 수량산출서의 TRUNC(F/T − 0.3, 3) 값.";
+  renderSizes(); };
+$("#bA05Mode").onchange = renderFam;
+$("#bSpec").onchange = () => { fillSch();
+  if (/STS/.test($("#bSpec").value) && !$("#bMat").value) { const o = [...$("#bMat").options].find(x => /스테인레스강 \(304/.test(x.value)); if (o) $("#bMat").value = o.value; }
+  renderSizes(); };
+$("#bSch").addEventListener("change", renderSizes);
+$("#bSubst").onchange = renderSizes;
+["#bFit", "#bEa", "#bW"].forEach(sel => $(sel).addEventListener("change", renderSizes));
+$("#bSizes").addEventListener("input", renderPreview);
+["#bPlace", "#bWork", "#bRemMode", "#bMat", "#bSch", "#bHt", "#bPlMech", "#bRough", "#bName", "#bSizes"].forEach(sel => $(sel).addEventListener("change", renderPreview));
+$("#bPasteBtn").onclick = () => { $("#bPasteBox").hidden = !$("#bPasteBox").hidden; if (!$("#bPasteBox").hidden) $("#bPaste").focus(); };
+$("#bClearVals").onclick = () => { document.querySelectorAll("#bSizes input[type=text]").forEach(x => x.value = ""); renderPreview(); };
+$("#bPasteApply").onclick = () => {
+  const view = viewOf(curGroup()); let ok = 0; const miss = [];
+  for (const line of $("#bPaste").value.split(/\r?\n/)) {
+    const cells = line.split(/\t|,|;|\s{2,}/).map(c => c.trim()).filter(Boolean); if (cells.length < 2) continue;
+    const size = parseFloat(String(cells[0]).replace(/[^\d.]/g, "")); if (isNaN(size)) continue;
+    const i = view.findIndex(m => m.size === size); if (i < 0) { miss.push(cells[0]); continue; }
+    const v1 = document.querySelector(`#bSizes input[data-szv="${i}"]`), vw = document.querySelector(`#bSizes input[data-szw="${i}"]`);
+    if (v1 && num(cells[1]) != null) v1.value = num(cells[1]);
+    if (cells.length >= 3 && vw && num(cells[2]) != null) vw.value = num(cells[2]);
+    if (!v1 && vw && cells.length === 2) vw.value = num(cells[1]);
+    document.querySelector(`#bSizes input[data-sz="${i}"]`).checked = true; ok++;
+  }
+  $("#bMsg").textContent = `${ok}개 SIZE 채움` + (miss.length ? ` · 화면에 없는 SIZE: ${miss.join(", ")}` : ""); renderPreview(); };
+$("#genTbl").addEventListener("change", e => { if (e.target.id === "selAll") document.querySelectorAll("#genTbl input[data-sel]").forEach(c => c.checked = e.target.checked); });
+$("#cFactors").onchange = e => { DB.settings.cFactors = e.target.value; save(); renderCSum(); renderGen(); };
+$("#c01").onchange = e => { DB.settings.c01 = e.target.value; save(); renderCSum(); renderGen(); };
+$("#c02").onchange = e => { DB.settings.c02 = e.target.value; $("#cHeightWrap").hidden = !/6$/.test(e.target.value); save(); renderCSum(); renderGen(); };
+$("#cHeight").onchange = e => { DB.settings.cHeight = e.target.value; save(); renderCSum(); renderGen(); };
+$("#commonFactors").onchange = e => { DB.settings.commonFactors = e.target.value; save(); renderGen(); };
+$("#useEst").onchange = e => { DB.settings.useEst = e.target.checked; save(); renderGen(); };
+$("#genTbl").onchange = e => { const tr = e.target.closest("tr[data-j]"); const f = e.target.dataset.jf; if (!tr || !f) return;
+  const j = DB.jobs[+tr.dataset.j]; j[f] = ["name", "extra", "B"].includes(f) ? e.target.value : (num(e.target.value) ?? 0); save(); renderGen(); };
+$("#genTbl").onclick = e => { if (e.target.dataset.jdel) { DB.jobs.splice(+e.target.dataset.jdel, 1); save(); renderGen(); }
+  if (e.target.dataset.det) showDetail(+e.target.dataset.det); };
+$("#setBtn").onclick = () => { const k = $("#setKey").value, v = num($("#setVal").value);
+  const idx = [...document.querySelectorAll("#genTbl input[data-sel]:checked")].map(x => +x.dataset.sel);
+  if (v == null || !idx.length) { $("#genMsg").textContent = "값을 넣고 바꿀 행을 체크하세요."; return; }
+  idx.forEach(i => DB.jobs[i][k] = v); save(); renderGen(); $("#genMsg").textContent = `${idx.length}행 ${k} = ${v}`; };
+$("#genClear").onclick = () => { if (confirm("생성 목록을 비울까요?")) { DB.jobs = []; save(); renderGen(); } };
+$("#genExport").onclick = exportGen;
+
+(async () => {
+  try { await IDB.open(); let d = await IDB.get("db");
+    if (!d && SEED_DATA) { d = JSON.parse(JSON.stringify(SEED_DATA)); await IDB.set("db", d); }
+    if (d) DB = { ...EMPTY(), ...d, settings: { ...EMPTY().settings, ...(d.settings || {}) } }; }
+  catch (e) { alert("브라우저 저장소를 열 수 없습니다. 자료가 저장되지 않습니다: " + e); }
+  loadRef(); rebuild(); renderAll(); $("#jsWarn").remove();
+})();
+</script>
+</body>
+</html>
