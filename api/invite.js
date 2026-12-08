@@ -31,16 +31,21 @@ export default async function handler(req, res) {
     return
   }
 
+  let found = false
   const url = process.env.VITE_SUPABASE_URL
   const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY
   if (url && key) {
     try {
-      const r = await fetch(`${url}/rest/v1/rpc/get_public_invitation`, {
-        method: 'POST',
-        headers: { apikey: key, Authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ p_slug: slug }),
-      })
-      const data = r.ok ? await r.json() : null
+      const call = () =>
+        fetch(`${url}/rest/v1/rpc/get_public_invitation`, {
+          method: 'POST',
+          headers: { apikey: key, Authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+          body: JSON.stringify({ p_slug: slug }),
+        })
+      // Supabase가 깨어나는 중이면 첫 요청이 실패할 수 있어 한 번 더 시도
+      let r = await call().catch(() => null)
+      if (!r || !r.ok) r = await call().catch(() => null)
+      const data = r && r.ok ? await r.json() : null
       const c = data?.content
       if (c?.share) {
         const main = (c.sections || []).find((s) => s.type === 'main')
@@ -62,12 +67,14 @@ export default async function handler(req, res) {
           `<meta name="twitter:card" content="summary_large_image" />`,
         ].join('\n    ')
         html = html.replace(/<!--og:start-->[\s\S]*?<!--og:end-->/, tags)
+        found = true
       }
     } catch {
       /* 미리보기 정보를 못 가져와도 페이지는 정상 제공 */
     }
   }
   res.setHeader('content-type', 'text/html; charset=utf-8')
-  res.setHeader('cache-control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600')
+  // 청첩장 정보를 못 가져온 경우(기본 봉투 이미지)는 캐시하지 않아 복구되면 바로 제대로 나오게
+  res.setHeader('cache-control', found ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=600' : 'no-store')
   res.status(200).send(html)
 }

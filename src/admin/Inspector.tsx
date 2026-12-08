@@ -511,6 +511,23 @@ function LocationEditor({ id }: { id: string }) {
         <TextInput label="전체 주소" value={s.address} onChange={(v) => set((x) => void (x.address = v))} />
         <TextInput label="전화번호 (선택)" value={s.tel} onChange={(v) => set((x) => void (x.tel = v))} />
       </Group>
+      <Group title="지도 앱 연결">
+        <TextInput
+          label="네이버 지도 링크 (선택, 추천)"
+          value={s.naverLink ?? ''}
+          onChange={(v) => set((x) => void (x.naverLink = v.trim()))}
+          placeholder="https://naver.me/..."
+          hint="네이버 지도 앱에서 예식장을 검색 → 공유 → 링크 복사 후 붙여 넣으면 정확한 장소로 바로 열려요."
+        />
+        <TextInput
+          label="카카오맵 링크 (선택)"
+          value={s.kakaoLink ?? ''}
+          onChange={(v) => set((x) => void (x.kakaoLink = v.trim()))}
+          placeholder="https://kko.to/..."
+          hint="카카오맵 앱에서 예식장 → 공유 → 링크 복사. 비워 두면 주소로 검색해서 열려요."
+        />
+        <p className="text-[11px] text-stone-400">티맵은 아래 위도·경도가 있으면 바로 길안내, 없으면 주소 검색으로 열려요.</p>
+      </Group>
       <Group title="지도">
         <Toggle label="지도 미리보기 표시" checked={s.showMap} onChange={(v) => set((x) => void (x.showMap = v))} />
         <div className="grid grid-cols-2 gap-2">

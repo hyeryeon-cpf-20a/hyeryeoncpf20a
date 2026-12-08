@@ -82,13 +82,56 @@ export function LocationSection({ section, selected }: { section: SectionOf<'loc
   const [kakaoFailed, setKakaoFailed] = useState(false)
   const hasCoords = typeof s.lat === 'number' && typeof s.lng === 'number' && !Number.isNaN(s.lat) && !Number.isNaN(s.lng)
   const name = [s.venueName, s.hallName].filter(Boolean).join(' ')
-  const kakaoUrl = hasCoords
-    ? `https://map.kakao.com/link/map/${encodeURIComponent(s.venueName || '예식장')},${s.lat},${s.lng}`
-    : `https://map.kakao.com/link/search/${encodeURIComponent(s.address)}`
-  const naverUrl = `https://map.naver.com/p/search/${encodeURIComponent(s.address || s.venueName)}`
-  const tmapUrl = hasCoords
-    ? `tmap://route?goalname=${encodeURIComponent(s.venueName)}&goalx=${s.lng}&goaly=${s.lat}`
-    : ''
+  const place = s.venueName || '예식장'
+  const query = s.address || s.venueName
+  const kakaoUrl = s.kakaoLink?.trim()
+    ? s.kakaoLink.trim()
+    : hasCoords
+      ? `https://map.kakao.com/link/map/${encodeURIComponent(place)},${s.lat},${s.lng}`
+      : `https://map.kakao.com/link/search/${encodeURIComponent(query)}`
+  const naverWeb = s.naverLink?.trim() || `https://map.naver.com/p/search/${encodeURIComponent(query)}`
+  const appname = encodeURIComponent(window.location.hostname || 'wedding')
+  const naverApp = s.naverLink?.trim()
+    ? ''
+    : hasCoords
+      ? `nmap://place?lat=${s.lat}&lng=${s.lng}&name=${encodeURIComponent(place)}&appname=${appname}`
+      : `nmap://search?query=${encodeURIComponent(query)}&appname=${appname}`
+  const tmapApp = hasCoords
+    ? `tmap://route?rGoName=${encodeURIComponent(place)}&rGoX=${s.lng}&rGoY=${s.lat}`
+    : `tmap://search?name=${encodeURIComponent(query)}`
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+
+  /** 앱을 먼저 열어 보고, 앱이 없으면(화면이 그대로면) 대신 할 일을 실행 */
+  function openApp(appUrl: string, fallback: () => void) {
+    let left = false
+    const onHide = () => {
+      if (document.hidden) left = true
+    }
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('pagehide', onHide)
+    window.location.href = appUrl
+    setTimeout(() => {
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('pagehide', onHide)
+      if (!left && !document.hidden) fallback()
+    }, 1600)
+  }
+  function openNaver() {
+    if (!mobile || !naverApp) {
+      window.open(naverWeb, '_blank', 'noopener')
+      return
+    }
+    openApp(naverApp, () => {
+      window.location.href = naverWeb
+    })
+  }
+  function openTmap() {
+    if (!mobile) {
+      toast('티맵은 휴대폰에서 열 수 있어요')
+      return
+    }
+    openApp(tmapApp, () => toast('티맵 앱이 설치되어 있지 않아요'))
+  }
   const kakaoKey = content.maps.kakaoJsKey?.trim()
 
   return (
@@ -132,12 +175,17 @@ export function LocationSection({ section, selected }: { section: SectionOf<'loc
           <a className="tap soft-card flex min-h-[46px] items-center justify-center gap-1.5 px-2" href={kakaoUrl} target="_blank" rel="noreferrer">
             <span className="h-2 w-2 rounded-full" style={{ background: '#F2C94C' }} /> 카카오맵
           </a>
-          <a className="tap soft-card flex min-h-[46px] items-center justify-center gap-1.5 px-2" href={naverUrl} target="_blank" rel="noreferrer">
+          <button type="button" className="tap soft-card flex min-h-[46px] items-center justify-center gap-1.5 px-2" onClick={openNaver}>
             <span className="h-2 w-2 rounded-full" style={{ background: '#5BB974' }} /> 네이버지도
-          </a>
+          </button>
+          <button type="button" className="tap soft-card flex min-h-[46px] items-center justify-center gap-1.5 px-2" onClick={openTmap}>
+            <span className="h-2 w-2 rounded-full" style={{ background: '#6C5CE7' }} /> 티맵
+          </button>
+        </Reveal>
+        <Reveal delay={0.2} className="mt-2">
           <button
             type="button"
-            className="tap soft-card flex min-h-[46px] items-center justify-center gap-1.5 px-2"
+            className="tap soft-card flex min-h-[42px] w-full items-center justify-center gap-1.5 px-2 text-[0.8rem]"
             onClick={async () => toast((await copyText(s.address)) ? '주소가 복사되었어요' : '복사에 실패했어요')}
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -147,13 +195,6 @@ export function LocationSection({ section, selected }: { section: SectionOf<'loc
             주소 복사
           </button>
         </Reveal>
-        {tmapUrl && (
-          <Reveal delay={0.2} className="mt-2">
-            <a className="text-[0.74rem] underline underline-offset-4" style={{ color: 'var(--c-muted)' }} href={tmapUrl}>
-              티맵으로 길찾기
-            </a>
-          </Reveal>
-        )}
       </div>
 
       {/* 하단: 식사 및 추가 안내 */}

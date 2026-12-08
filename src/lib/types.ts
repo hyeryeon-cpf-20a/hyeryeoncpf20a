@@ -156,6 +156,8 @@ export interface LocationSettings {
   tel: string
   lat: number | null
   lng: number | null
+  naverLink?: string // 네이버 지도 앱의 '공유 → 링크 복사' 주소 (있으면 이걸로 엶)
+  kakaoLink?: string // 카카오맵 앱의 '공유 → 링크 복사' 주소
   showMap: boolean
   mapZoom: number
   infoTitle: string
