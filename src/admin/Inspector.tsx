@@ -526,7 +526,6 @@ function LocationEditor({ id }: { id: string }) {
           placeholder="https://kko.to/..."
           hint="카카오맵 앱에서 예식장 → 공유 → 링크 복사. 비워 두면 주소로 검색해서 열려요."
         />
-        <p className="text-[11px] text-stone-400">티맵은 아래 위도·경도가 있으면 바로 길안내, 없으면 주소 검색으로 열려요.</p>
       </Group>
       <Group title="지도">
         <Toggle label="지도 미리보기 표시" checked={s.showMap} onChange={(v) => set((x) => void (x.showMap = v))} />

@@ -96,9 +96,6 @@ export function LocationSection({ section, selected }: { section: SectionOf<'loc
     : hasCoords
       ? `nmap://place?lat=${s.lat}&lng=${s.lng}&name=${encodeURIComponent(place)}&appname=${appname}`
       : `nmap://search?query=${encodeURIComponent(query)}&appname=${appname}`
-  const tmapApp = hasCoords
-    ? `tmap://route?rGoName=${encodeURIComponent(place)}&rGoX=${s.lng}&rGoY=${s.lat}`
-    : `tmap://search?name=${encodeURIComponent(query)}`
   const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
 
   /** 앱을 먼저 열어 보고, 앱이 없으면(화면이 그대로면) 대신 할 일을 실행 */
@@ -124,13 +121,6 @@ export function LocationSection({ section, selected }: { section: SectionOf<'loc
     openApp(naverApp, () => {
       window.location.href = naverWeb
     })
-  }
-  function openTmap() {
-    if (!mobile) {
-      toast('티맵은 휴대폰에서 열 수 있어요')
-      return
-    }
-    openApp(tmapApp, () => toast('티맵 앱이 설치되어 있지 않아요'))
   }
   const kakaoKey = content.maps.kakaoJsKey?.trim()
 
@@ -171,15 +161,12 @@ export function LocationSection({ section, selected }: { section: SectionOf<'loc
             )}
           </Reveal>
         )}
-        <Reveal delay={0.18} className="mt-4 grid grid-cols-3 gap-2 text-[0.8rem]">
+        <Reveal delay={0.18} className="mt-4 grid grid-cols-2 gap-2 text-[0.8rem]">
           <a className="tap soft-card flex min-h-[46px] items-center justify-center gap-1.5 px-2" href={kakaoUrl} target="_blank" rel="noreferrer">
             <span className="h-2 w-2 rounded-full" style={{ background: '#F2C94C' }} /> 카카오맵
           </a>
           <button type="button" className="tap soft-card flex min-h-[46px] items-center justify-center gap-1.5 px-2" onClick={openNaver}>
             <span className="h-2 w-2 rounded-full" style={{ background: '#5BB974' }} /> 네이버지도
-          </button>
-          <button type="button" className="tap soft-card flex min-h-[46px] items-center justify-center gap-1.5 px-2" onClick={openTmap}>
-            <span className="h-2 w-2 rounded-full" style={{ background: '#6C5CE7' }} /> 티맵
           </button>
         </Reveal>
         <Reveal delay={0.2} className="mt-2">
