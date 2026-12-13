@@ -353,6 +353,29 @@ export async function uploadMedia(invitationId: string, file: File): Promise<Med
   )
 }
 
+const AUDIO_EXT: Record<string, string> = { 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/m4a': 'm4a', 'audio/aac': 'aac' }
+
+/** 배경음악 파일 올리기 (media 버킷, 사진 목록에는 넣지 않음) */
+export async function uploadMusic(invitationId: string, file: File): Promise<{ path: string; name: string }> {
+  const sb = requireClient()
+  const byName = file.name.toLowerCase().match(/\.(mp3|m4a|aac)$/)?.[1]
+  const ext = AUDIO_EXT[file.type] || byName
+  if (!ext) throw new Error('mp3 또는 m4a 음악 파일만 올릴 수 있어요.')
+  if (file.size > 15 * 1024 * 1024) throw new Error('음악 파일은 15MB 이하만 올릴 수 있어요.')
+  const type = ext === 'mp3' ? 'audio/mpeg' : ext === 'aac' ? 'audio/aac' : 'audio/mp4'
+  const path = `${invitationId}/music-${uid()}.${ext}`
+  const up = await sb.storage.from('media').upload(path, file, { contentType: type, cacheControl: '31536000', upsert: false })
+  if (up.error) {
+    if (/mime|type/i.test(up.error.message)) throw new Error('음악 파일을 올리려면 먼저 Supabase에서 음악용 SQL을 한 번 실행해야 해요.')
+    throw new Error(up.error.message)
+  }
+  return { path, name: file.name }
+}
+
+export async function deleteMusic(path: string) {
+  await requireClient().storage.from('media').remove([path])
+}
+
 export async function deleteMedia(asset: MediaAsset) {
   const sb = requireClient()
   const rm = await sb.storage.from('media').remove([asset.path])

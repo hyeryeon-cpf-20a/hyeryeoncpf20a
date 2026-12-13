@@ -280,6 +280,14 @@ export interface RsvpSettings {
   deadline: string // 회신 마감 안내 (선택)
 }
 
+export interface MusicSettings {
+  enabled: boolean
+  file: { path: string; name: string } | null // media 버킷에 올린 음악 파일
+  volume: number // 0.1 ~ 1
+  autoplay: boolean // 하객이 처음 화면을 누를 때(봉투를 열 때) 자동 재생
+  position: 'right' | 'left' // 음악 버튼 위치 (화면 위쪽)
+}
+
 export interface InvitationContent {
   schemaVersion: 1
   theme: Theme
@@ -317,6 +325,7 @@ export interface InvitationContent {
     kakaoJsKey: string
   }
   rsvp: RsvpSettings
+  music: MusicSettings
   sections: Section[]
 }
 

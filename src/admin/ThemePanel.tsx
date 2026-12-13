@@ -1,6 +1,9 @@
 import { PALETTE } from '../lib/defaults'
 import { SANS_FONTS, SCRIPT_FONTS, SERIF_FONTS } from '../lib/fonts'
 import { formatKoFull, parseWedding } from '../lib/date'
+import { useRef, useState } from 'react'
+import { deleteMusic, uploadMusic } from '../lib/api'
+import { mediaUrl } from '../lib/image'
 import { useEditor } from './EditorContext'
 import { Btn, ColorInput, Field, Group, Segmented, Select, Slider, TextInput, Toggle } from './ui'
 
@@ -160,6 +163,8 @@ export function ThemePanel() {
         <Slider label="자간" min={-0.03} max={0.08} step={0.005} value={t.letterSpacing} onChange={(v) => update((d) => void (d.theme.letterSpacing = v))} format={(n) => `${n.toFixed(3)}em`} />
       </Group>
 
+      <MusicGroup />
+
       <Group title="페이지 내비게이션">
         <Toggle label="세로 내비게이션 표시" checked={draft.nav.enabled} onChange={(v) => update((d) => void (d.nav.enabled = v))} />
         <Segmented
@@ -180,5 +185,83 @@ export function ThemePanel() {
         <Btn onClick={() => update((d) => d.sections.forEach((s) => (s.style.animation.enabled = true)))}>모든 페이지 애니메이션 켜기</Btn>
       </Group>
     </div>
+  )
+}
+
+function MusicGroup() {
+  const { draft, update, invitationId, toast } = useEditor()
+  const m = draft.music
+  const input = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  async function onFile(f: File | undefined) {
+    if (!f) return
+    setBusy(true)
+    try {
+      const file = await uploadMusic(invitationId, f)
+      const old = m.file?.path
+      update((d) => {
+        d.music.file = file
+        d.music.enabled = true
+      })
+      if (old) void deleteMusic(old).catch(() => {})
+      toast('음악을 올렸어요. 게시하면 하객 화면에 적용돼요.')
+    } catch (e) {
+      toast((e as Error).message, 'error')
+    } finally {
+      setBusy(false)
+      if (input.current) input.current.value = ''
+    }
+  }
+  return (
+    <Group title="배경음악">
+      <input ref={input} type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,.mp3,.m4a,.aac" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
+      {m.file ? (
+        <div className="space-y-2 rounded-lg border border-stone-200 p-3">
+          <p className="truncate text-[12.5px] text-stone-700">♪ {m.file.name}</p>
+          <audio controls preload="none" src={mediaUrl(m.file.path)} className="h-9 w-full" />
+          <div className="flex gap-2">
+            <Btn onClick={() => input.current?.click()} disabled={busy}>
+              {busy ? '올리는 중…' : '다른 곡으로 바꾸기'}
+            </Btn>
+            <Btn
+              variant="danger"
+              disabled={busy}
+              onClick={() => {
+                const old = m.file?.path
+                update((d) => {
+                  d.music.file = null
+                  d.music.enabled = false
+                })
+                if (old) void deleteMusic(old).catch(() => {})
+              }}
+            >
+              삭제
+            </Btn>
+          </div>
+        </div>
+      ) : (
+        <Btn onClick={() => input.current?.click()} disabled={busy}>
+          {busy ? '올리는 중…' : '음악 파일 올리기 (mp3 · m4a)'}
+        </Btn>
+      )}
+      <Toggle label="배경음악 사용" checked={m.enabled && !!m.file} onChange={(v) => update((d) => void (d.music.enabled = v))} />
+      <Toggle
+        label="봉투를 열면 자동 재생"
+        checked={m.autoplay}
+        onChange={(v) => update((d) => void (d.music.autoplay = v))}
+        hint="휴대폰은 화면을 누르기 전에는 소리를 낼 수 없어서, 하객이 봉투를 탭하는 순간 재생돼요. 끄면 음표 버튼을 눌러야 재생돼요."
+      />
+      <Slider label="볼륨" min={0.1} max={1} step={0.05} value={m.volume} onChange={(v) => update((d) => void (d.music.volume = v))} format={(n) => `${Math.round(n * 100)}%`} />
+      <Segmented
+        label="음표 버튼 위치"
+        value={m.position}
+        onChange={(v) => update((d) => void (d.music.position = v))}
+        options={[
+          { value: 'right', label: '오른쪽 위' },
+          { value: 'left', label: '왼쪽 위' },
+        ]}
+      />
+      <p className="text-[11px] text-stone-400">곡은 끝나면 처음부터 반복돼요. 아이폰이 무음 모드면 소리가 나지 않아요. 관리자 미리보기에서는 자동 재생되지 않아요.</p>
+    </Group>
   )
 }

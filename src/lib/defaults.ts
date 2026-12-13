@@ -289,6 +289,7 @@ export function defaultContent(): InvitationContent {
       declineMessage: '마음만으로도 큰 축복이에요.\n보내주신 마음 감사히 간직하겠습니다.',
       deadline: '',
     },
+    music: { enabled: false, file: null, volume: 0.6, autoplay: true, position: 'right' },
     sections: (
       ['envelope', 'main', 'story', 'calendar', 'gallery', 'location', 'gratitude', 'guestbook', 'photographer', 'thankyou'] as SectionType[]
     ).map((t) => createSection(t)),

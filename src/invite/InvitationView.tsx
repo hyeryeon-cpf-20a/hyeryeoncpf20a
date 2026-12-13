@@ -9,6 +9,7 @@ import { isBackendConfigured } from '../lib/supabase'
 import { Envelope } from './Envelope'
 import { PearlEnvelope } from './PearlEnvelope'
 import { SideNav } from './SideNav'
+import { MusicPlayer } from './MusicPlayer'
 import { MainSection } from './sections/MainSection'
 import { StorySection } from './sections/StorySection'
 import { CalendarSection } from './sections/CalendarSection'
@@ -203,6 +204,7 @@ export function InvitationView({ content, flags, options = {} }: { content: Invi
         )}
       </div>
       <SideNav sections={visible} visible={!envOpen} />
+      {content.music.enabled && content.music.file && <MusicPlayer visible={!envOpen} />}
       {envelope && envOpen && (
         envelope.settings.envStyle === 'pearl' ? (
         <PearlEnvelope
